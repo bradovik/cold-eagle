@@ -1,10 +1,11 @@
 use crate::prelude::*;
 
 use bip39::{Language, Mnemonic};
-use bitcoin::bip32::{Fingerprint, Xpriv};
+use bitcoin::bip32::{Fingerprint, Xpriv, Xpub};
 use bitcoin::hex::prelude::*;
 use bitcoin::key::Secp256k1;
 use bitcoin::{Address, CompressedPublicKey, Network, PrivateKey};
+use color_eyre::eyre::Result;
 
 pub struct DerivedAddress {
     pub index: u32,
@@ -42,10 +43,30 @@ impl Wallet {
         })
     }
 
+    pub fn extended_priv_key(&self, derivation: Derivation) -> String {
+        let secp = Secp256k1::new();
+        let xpriv = self
+            .bip32_root_key
+            .derive_priv(&secp, &derivation.account_path())
+            .unwrap();
+
+        xpriv.to_string()
+    }
+    pub fn extended_pub_key(&self, derivation: Derivation) -> String {
+        let secp = Secp256k1::new();
+        let xpriv = self
+            .bip32_root_key
+            .derive_priv(&secp, &derivation.account_path())
+            .unwrap();
+        let xpub = Xpub::from_priv(&secp, &xpriv);
+
+        xpub.to_string()
+    }
+
     pub fn mnemonic(&self) -> String {
         self.bip39_mnemonic.clone().to_string()
     }
-    pub fn root_key(&self) -> String {
+    pub fn bip32_root_key(&self) -> String {
         self.bip32_root_key.to_string()
     }
     pub fn seed(&self) -> String {
@@ -53,6 +74,18 @@ impl Wallet {
     }
     pub fn entropy(&self) -> String {
         self.filtered_entropy.to_lower_hex_string()
+    }
+    pub fn raw_binary(&self) -> String {
+        let bits: Vec<u8> = self
+            .filtered_entropy
+            .iter()
+            .flat_map(|byte| (0..8).rev().map(move |i| ((byte >> i) & 1) as u8 + b'0'))
+            .collect();
+
+        bits.chunks(11)
+            .map(|c| std::str::from_utf8(c).unwrap())
+            .collect::<Vec<_>>()
+            .join(" ")
     }
     pub fn checksum(&self) -> String {
         format!("{:04b}", self.binary_checksum)
@@ -70,7 +103,8 @@ impl Wallet {
         let private_key = derived_priv_key.to_priv();
         let public_key = private_key.public_key(&secp);
 
-        let compressed_public_key = CompressedPublicKey::from_private_key(&secp, &private_key).unwrap();
+        let compressed_public_key =
+            CompressedPublicKey::from_private_key(&secp, &private_key).unwrap();
 
         let address = match derivation {
             Derivation::BIP32 => Address::p2pkh(&public_key, Network::Bitcoin),

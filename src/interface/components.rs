@@ -1,5 +1,7 @@
 use crate::prelude::*;
 
+use ratatui_textarea::TextArea;
+
 pub fn render_text(
     text: &Text<'_>,
     alignment: Alignment,
@@ -10,7 +12,7 @@ pub fn render_text(
     let inner = block.inner(area);
     let formated_content: Vec<Line<'_>> = text
         .iter()
-        .map(|raw_text: &Line<'_>| text::truncate_line(&raw_text, inner.width))
+        .map(|raw_text: &Line<'_>| helpers::truncate_line(&raw_text, inner.width))
         .collect();
 
     frame.render_widget(
@@ -55,7 +57,7 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
             spans.push(Span::raw(format!(" {} ", ratatui::symbols::DOT)).dark_gray());
         }
         spans.push(Span::raw(i[0].to_string()).style(patterns::color()));
-        spans.push(Span::raw(" ➜ ").dark_gray());
+        spans.push(Span::raw(" ").dark_gray());
         spans.push(Span::raw(i[1].to_string()));
     }
 
@@ -72,7 +74,7 @@ pub fn render_scrollable_text(
     let inner = block.inner(area);
     let formated_content: Vec<Line<'_>> = text
         .iter()
-        .map(|raw_text: &Line<'_>| text::truncate_line(&raw_text, inner.width))
+        .map(|raw_text: &Line<'_>| helpers::truncate_line(&raw_text, inner.width))
         .collect();
 
     let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight);
@@ -118,9 +120,6 @@ pub fn render_input<'a>(
 
     frame.render_widget(&*text_area, area);
 }
-
-use ratatui::{Frame, layout::Rect, widgets::Clear};
-use ratatui_textarea::TextArea;
 
 pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
     let block = patterns::titled_block(title)
@@ -172,4 +171,50 @@ pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame
     let widget = tui_qrcode::QrCodeWidget::new(qr_code).quiet_zone(tui_qrcode::QuietZone::Disabled);
 
     frame.render_widget(widget, inner);
+}
+
+pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
+    let dim_overlay = Block::new().style(Style::new().add_modifier(Modifier::DIM));
+    frame.render_widget(dim_overlay, frame.area());
+
+    let title;
+    let mut style = Style::new();
+    match popup.kind {
+        PopupKind::Info => {
+            title = "Info";
+            style = style.white();
+        }
+        PopupKind::Success => {
+            title = "Success";
+            style = style.green();
+        }
+        PopupKind::Warning => {
+            title = "Warning";
+            style = style.yellow();
+        }
+        PopupKind::Error => {
+            title = "Error";
+            style = style.red();
+        }
+    };
+
+    let mut content = Text::from(vec![
+        Line::from(popup.message.to_string()).style(style).bold(),
+        Line::raw(""),
+        Line::from("Press any key to close").italic(),
+    ]);
+
+    let area = helpers::centered_rect(50, (content.height() + 4) as u16, frame.area());
+    let block = patterns::titled_block(title)
+        .padding(patterns::content_padding())
+        .border_style(style);
+    let inner_block = block.inner(area);
+
+    content = content
+        .iter()
+        .map(|l| helpers::truncate_line(&l, inner_block.width))
+        .collect();
+
+    frame.render_widget(Clear, area);
+    frame.render_widget(Paragraph::new(content).block(block), area);
 }

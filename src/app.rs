@@ -62,20 +62,22 @@ impl Derivation {
     }
     pub fn account_path(&self) -> DerivationPath {
         let path = match self {
-            Self::BIP32 | Self::BIP141 => "m/0'",
+            Self::BIP32 => "m/0'/0'",
             Self::BIP44 => "m/44'/0'/0'",
             Self::BIP49 => "m/49'/0'/0'",
             Self::BIP84 => "m/84'/0'/0'",
+            Self::BIP141 => "m/0'",
         };
 
         DerivationPath::from_str(path).unwrap()
     }
     pub fn path(&self, index: u32) -> DerivationPath {
         let path_str = match self {
-            Self::BIP32 | Self::BIP141 => format!("m/0/{}", index),
+            Self::BIP32 => format!("m/0'/0'/{}", index),
             Self::BIP44 => format!("m/44'/0'/0'/0/{}", index),
             Self::BIP49 => format!("m/49'/0'/0'/0/{}", index),
             Self::BIP84 => format!("m/84'/0'/0'/0/{}", index),
+            Self::BIP141 => format!("m/0'/{}", index),
         };
 
         DerivationPath::from_str(&path_str).unwrap()
@@ -118,7 +120,7 @@ impl GenerateFlow {
             result_screen: generate::ResultScreen::Secrets,
             focus: Some(Focus::Derivation),
             secrets: generate::SecretsState {
-                focused: generate::SecretsFocused::BIP39Mnemonic,
+                focused: generate::SecretsFocused::Mnemonic,
                 showing_qr_code: false,
             },
             derivation: Derivation::BIP84,
@@ -199,6 +201,16 @@ impl ImportFlow {
     }
 }
 
+pub enum PopupKind {
+    Info,
+    Success,
+    Warning,
+    Error,
+}
+pub struct ActivePopup {
+    pub kind: PopupKind,
+    pub message: String,
+}
 pub enum Flow {
     Home,
     Generate,
@@ -212,7 +224,7 @@ pub struct App {
     pub import: ImportFlow,
 
     pub clipboard: Option<Clipboard>,
-    pub error: Option<String>,
+    pub active_popup: Option<ActivePopup>,
     pub quit: bool,
 }
 impl App {
@@ -225,7 +237,7 @@ impl App {
             import: ImportFlow::new(),
 
             clipboard: Clipboard::new().ok(),
-            error: None,
+            active_popup: None,
             quit: false,
         }
     }

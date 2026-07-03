@@ -8,17 +8,17 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_navigation(&["Home"], ">", 0, layout.navigation, frame);
 
     let content = Text::from(vec![
-        Line::from(r#"    ____     _____"#).bold().yellow(),
-        Line::from(r#"   /  \  _.-'_.-' "#).bold().yellow(),
-        Line::from(r#"   \  _\/   _/    "#).bold().yellow(),
-        Line::from(r#" ___)/   __<      "#).bold().yellow(),
+        Line::raw(r#"    ____     _____"#).bold().yellow(),
+        Line::raw(r#"   /  \  _.-'_.-' "#).bold().yellow(),
+        Line::raw(r#"   \  _\/   _/    "#).bold().yellow(),
+        Line::raw(r#" ___)/   __<      "#).bold().yellow(),
         Line::from(vec![
-            Span::from(r#"<'-;:\_  _\   "#).bold().yellow(),
-            Span::from("Welcome to:"),
+            Span::raw(r#"<'-;:\_  _\   "#).bold().yellow(),
+            Span::raw("Welcome to:"),
         ]),
         Line::from(vec![
-            Span::from(r#"    '; \_\    "#).bold().yellow(),
-            Span::from(format!(
+            Span::raw(r#"    '; \_\    "#).bold().yellow(),
+            Span::raw(format!(
                 " {} v{} ",
                 env!("CARGO_PKG_NAME"),
                 env!("CARGO_PKG_VERSION")
@@ -27,68 +27,68 @@ pub fn render(frame: &mut Frame, app: &mut App) {
             .on_yellow(),
         ])
         .bold(),
-        Line::from(r#"      >/-,\       "#).bold().yellow(),
-        Line::from(r#"    ""`  |_\      "#).bold().yellow(),
-        Line::from(""),
-        Line::from(message::info(
+        Line::raw(r#"      >/-,\       "#).bold().yellow(),
+        Line::raw(r#"    ""`  |_\      "#).bold().yellow(),
+        Line::raw(""),
+        styling::line(
+            LineKind::Info(Color::Yellow),
             "Inspired by the functionalities of Ian Coleman (BIP-39)",
-            Color::Yellow,
             false,
-        )),
-        Line::from(""),
-        Line::from(message::parent(
-            "Official open-source repository",
-            Color::Yellow,
+        ),
+        Line::raw(""),
+        styling::line(
+            LineKind::Parent(Color::Yellow),
+            "Official repository",
             false,
-        )),
-        Line::from(message::child(
+        ),
+        styling::line(
+            LineKind::Child(true),
             "github.com/victorhonos/naked-eagle",
             false,
-            true,
-        )),
+        ),
         Line::from(""),
-        Line::from(message::parent("Security Reminders", Color::Green, true)),
-        Line::from(message::child(
+        Line::from(styling::parent("Security Reminders", Color::Green, true)),
+        Line::from(styling::child(
             "Use this tool on an offline computer whenever possible",
             false,
             false,
         )),
-        Line::from(message::child(
+        Line::from(styling::child(
             "Tails OS is recommended for maximum privacy and security",
             false,
             false,
         )),
-        Line::from(message::child(
+        Line::from(styling::child(
             "Never share or photograph your mnemonic or private keys",
             false,
             false,
         )),
-        Line::from(message::child(
+        Line::from(styling::child(
             "Every mnemonic must contain a valid BIP39 checksum",
             false,
             false,
         )),
-        Line::from(message::child(
+        Line::from(styling::child(
             "Verify addresses before receiving or sending funds",
             false,
             false,
         )),
-        Line::from(message::child(
+        Line::from(styling::child(
             "This tool stores no data. Back up everything yourself",
             false,
             true,
         )),
         Line::from(""),
-        Line::from(message::parent("Why Offline?", Color::White, true)),
-        Line::from(message::child(
+        Line::from(styling::parent("Why Offline?", Color::White, true)),
+        Line::from(styling::child(
             "Offline generation reduces your for hackers",
             false,
             true,
         )),
         Line::from(""),
-        Line::from(message::success("Mnemonic in multiple languages", false)),
-        Line::from(message::success("Multiple derivation paths", false)),
-        Line::from(message::success("You only need a terminal :)", true)),
+        Line::from(styling::line(LineKind::Success, "Mnemonic in multiple languages", false)),
+        Line::from(styling::line(LineKind::Success, "Multiple derivation paths", false)),
+        Line::from(styling::line(LineKind::Success, "You only need a terminal :)", true)),
     ]);
 
     components::render_scrollable_text(
@@ -100,7 +100,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     );
 
     components::render_instructions(
-        &[["g", "generate"], ["i", "import"], ["q", "quit"]],
+        &[["g", "Generate"], ["i", "Import"], ["q", "Quit"]],
         layout.instructions,
         frame,
     );
@@ -110,13 +110,16 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 
 pub fn key(app: &mut App, key: KeyEvent) {
     match key.code {
-        KeyCode::Up => {
-            app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
+        KeyCode::Down | KeyCode::Char('j') => {
+            app.home.scroll.offset = app
+                .home
+                .scroll
+                .offset
+                .saturating_add(1)
+                .min(app.home.scroll.max_offset);
         }
-        KeyCode::Down => {
-            if app.home.scroll.offset < app.home.scroll.max_offset {
-                app.home.scroll.offset += 1;
-            }
+        KeyCode::Up | KeyCode::Char('k') => {
+            app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
         }
 
         KeyCode::Char(c) => match c.to_ascii_lowercase() {
@@ -134,13 +137,16 @@ pub fn key(app: &mut App, key: KeyEvent) {
 
 pub fn mouse(app: &mut App, mouse: MouseEvent) {
     match mouse.kind {
+        MouseEventKind::ScrollDown => {
+            app.home.scroll.offset = app
+                .home
+                .scroll
+                .offset
+                .saturating_add(1)
+                .min(app.home.scroll.max_offset);
+        }
         MouseEventKind::ScrollUp => {
             app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
-        }
-        MouseEventKind::ScrollDown => {
-            if app.home.scroll.offset < app.home.scroll.max_offset {
-                app.home.scroll.offset += 1;
-            }
         }
 
         _ => {}

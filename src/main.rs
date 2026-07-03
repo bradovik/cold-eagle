@@ -1,7 +1,10 @@
 use naked_eagle::prelude::*;
 
+use color_eyre::eyre::Result;
+use ratatui::DefaultTerminal;
+use ratatui::crossterm::event::{DisableMouseCapture, EnableMouseCapture};
+use ratatui::crossterm::execute;
 use std::io::stdout;
-use ratatui::{DefaultTerminal, crossterm::{event::{DisableMouseCapture, EnableMouseCapture}, execute}};
 
 fn main() -> Result<()> {
     color_eyre::install()?;

@@ -1,6 +1,6 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
-
 use crate::prelude::*;
+
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
 
 #[derive(Copy, Clone, PartialEq)]
 pub enum ResultScreen {
@@ -37,23 +37,29 @@ pub enum Screen {
 
 #[derive(Copy, Clone, PartialEq)]
 pub enum SecretsFocused {
-    BIP39Mnemonic,
-    BIP39Passphrase,
+    Mnemonic,
+    Passphrase,
     BIP32RootKey,
-    BIP39Seed,
+    ExtendedPrivKey,
+    ExtendedPubKey,
+    Seed,
     FilteredEntropy,
+    RawBinary,
     Fingerprint,
-    BinaryChecksum,
+    Checksum,
 }
 impl SecretsFocused {
     const ALL: &'static [SecretsFocused] = &[
-        Self::BIP39Mnemonic,
-        Self::BIP39Passphrase,
+        Self::Mnemonic,
+        Self::Passphrase,
         Self::BIP32RootKey,
-        Self::BIP39Seed,
+        Self::ExtendedPrivKey,
+        Self::ExtendedPubKey,
+        Self::Seed,
         Self::FilteredEntropy,
+        Self::RawBinary,
         Self::Fingerprint,
-        Self::BinaryChecksum,
+        Self::Checksum,
     ];
 
     pub fn index(&self) -> usize {
@@ -101,10 +107,10 @@ pub fn words(app: &mut App, frame: &mut Frame) {
 
     components::render_instructions(
         &[
-            ["j/k", "next/previous"],
-            ["enter", "select"],
-            ["b", "back"],
-            ["q", "quit"],
+            ["↑/↓", "Navigate"],
+            ["Enter", "Select"],
+            ["Esq", "Back"],
+            ["q", "Quit"],
         ],
         layout.instructions,
         frame,
@@ -133,10 +139,10 @@ pub fn language(app: &mut App, frame: &mut Frame) {
 
     components::render_instructions(
         &[
-            ["j/k", "next/previous"],
-            ["enter", "select"],
-            ["b", "back"],
-            ["q", "quit"],
+            ["↑/↓", "Navigate"],
+            ["Enter", "Select"],
+            ["Esq", "Back"],
+            ["q", "Quit"],
         ],
         layout.instructions,
         frame,
@@ -146,26 +152,24 @@ pub fn language(app: &mut App, frame: &mut Frame) {
 pub fn passphrase(app: &mut App, frame: &mut Frame) {
     let layout = patterns::layout(frame.area());
 
+    components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
+
     let notes = Text::from(vec![
-        Line::from(message::info(
-            "Use letters, numbers, symbols and spaces for more security",
-            Color::Yellow,
-            false,
-        )),
-        Line::from(message::info(
+        styling::line(
+            LineKind::Info(Color::Yellow),
             "Uppercase, lowercase and spaces are significant",
-            Color::Yellow,
             false,
-        )),
-        Line::from(message::info(
+        ),
+        styling::line(
+            LineKind::Info(Color::Yellow),
             "A different passphrase generates different addresses",
-            Color::Yellow,
             false,
-        )),
-        Line::from(message::error(
+        ),
+        styling::line(
+            LineKind::Error,
             "Without the exact passphrase, the wallet cannot be recovered",
             false,
-        )),
+        ),
     ]);
 
     let [notes_area, input_area] = Layout::default()
@@ -174,8 +178,6 @@ pub fn passphrase(app: &mut App, frame: &mut Frame) {
             Constraint::Min(0),
         ])
         .areas(layout.content);
-
-    components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
 
     components::render_text(
         &notes,
@@ -194,17 +196,20 @@ pub fn passphrase(app: &mut App, frame: &mut Frame) {
         frame,
     );
 
-    components::render_instructions(
-        &[
-            ["e", "edit"],
-            ["esq", "exit"],
-            ["enter", "confirm and generate"],
-            ["b", "back"],
-            ["q", "quit"],
-        ],
-        layout.instructions,
-        frame,
-    );
+    if app.generate.editing_passphrase {
+        components::render_instructions(&[["esq", "leave"]], layout.instructions, frame);
+    } else {
+        components::render_instructions(
+            &[
+                ["e", "Edit"],
+                ["Enter", "Generate"],
+                ["Esq", "Back"],
+                ["q", "Quit"],
+            ],
+            layout.instructions,
+            frame,
+        );
+    }
 }
 
 pub fn result(app: &mut App, frame: &mut Frame) {
@@ -218,7 +223,7 @@ pub fn result(app: &mut App, frame: &mut Frame) {
         ])
         .areas(layout.content);
 
-    components::render_navigation(&app.generate.navigation, ">", 5, layout.navigation, frame);
+    components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
 
     let derivations: Vec<&str> = Derivation::ALL.iter().map(|d| d.as_string()).collect();
     let derivation_tabs = patterns::tabs(&derivations, "|").select(app.generate.derivation.index());
@@ -233,10 +238,10 @@ pub fn result(app: &mut App, frame: &mut Frame) {
     } else {
         components::render_instructions(
             &[
-                ["tab|l/h", "next/previous"],
-                ["enter", "select"],
-                ["b", "back"],
-                ["q", "quit"],
+                ["←/→", "Navigate"],
+                ["Enter", "Select"],
+                ["Esq", "Back"],
+                ["q", "Quit"],
             ],
             layout.instructions,
             frame,
@@ -268,10 +273,10 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
 
     let focused = &app.generate.secrets.focused;
 
-    text.push_line(Line::from(message::parent(
-        "BIP39 Mnemonic",
+    text.push_line(Line::from(styling::parent(
+        "Mnemonic",
         Color::Yellow,
-        matches!(focused, SecretsFocused::BIP39Mnemonic),
+        matches!(focused, SecretsFocused::Mnemonic),
     )));
     for i in 0..mid {
         let mut spans = vec![Span::raw(format!(
@@ -285,7 +290,7 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
             spans.push(Span::raw(format!("{:>2}. {}", i + mid + 1, right)));
         }
 
-        text.push_line(Line::from(message::child(
+        text.push_line(Line::from(styling::child(
             Line::from(spans).to_string(),
             false,
             (i + 1) >= mid,
@@ -293,10 +298,10 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
     }
     text.push_line("");
     if !&app.generate.passphrase.is_empty() {
-        text.push_line(message::parent(
-            "BIP39 Passphrase",
+        text.push_line(styling::parent(
+            "Passphrase",
             Color::Yellow,
-            matches!(focused, SecretsFocused::BIP39Passphrase),
+            matches!(focused, SecretsFocused::Passphrase),
         ));
         let lines = app.generate.passphrase.lines();
         for (i, l) in lines.iter().enumerate() {
@@ -313,64 +318,95 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
                 l.to_string()
             };
 
-            text.push_line(message::child(line, false, is_last));
+            text.push_line(styling::child(line, false, is_last));
         }
     } else {
-        text.push_line(message::parent(
-            "BIP39 Passphrase: No configured",
+        text.push_line(styling::parent(
+            "Passphrase: No",
             Color::Green,
-            matches!(focused, SecretsFocused::BIP39Passphrase),
+            matches!(focused, SecretsFocused::Passphrase),
         ));
     }
 
     text.push_line("");
-    text.push_line(message::parent(
+    text.push_line(styling::parent(
         "BIP32 Root Key",
         Color::Yellow,
         matches!(focused, SecretsFocused::BIP32RootKey),
     ));
-    text.push_line(message::child(wallet.root_key(), false, true));
+    text.push_line(styling::child(wallet.bip32_root_key(), false, true));
 
     text.push_line("");
-    text.push_line(message::parent(
-        "BIP39 Seed",
+    text.push_line(styling::parent(
+        "Extended Private Key",
         Color::Yellow,
-        matches!(focused, SecretsFocused::BIP39Seed),
+        matches!(focused, SecretsFocused::ExtendedPrivKey),
     ));
-    text.push_line(message::child(wallet.seed(), false, true));
+    text.push_line(styling::child(
+        wallet.extended_priv_key(app.generate.derivation),
+        false,
+        true,
+    ));
 
     text.push_line("");
-    text.push_line(message::parent(
+    text.push_line(styling::parent(
+        "Extended Public Key",
+        Color::Yellow,
+        matches!(focused, SecretsFocused::ExtendedPubKey),
+    ));
+    text.push_line(styling::child(
+        wallet.extended_pub_key(app.generate.derivation),
+        false,
+        true,
+    ));
+
+    text.push_line("");
+    text.push_line(styling::parent(
+        "Seed",
+        Color::Yellow,
+        matches!(focused, SecretsFocused::Seed),
+    ));
+    text.push_line(styling::child(wallet.seed(), false, true));
+
+    text.push_line("");
+    text.push_line(styling::parent(
         "Filtered Entropy",
         Color::Yellow,
         matches!(focused, SecretsFocused::FilteredEntropy),
     ));
-    text.push_line(message::child(wallet.entropy(), false, true));
+    text.push_line(styling::child(wallet.entropy(), false, true));
 
     text.push_line("");
-    text.push_line(message::parent(
+    text.push_line(styling::parent(
+        "Raw Binary",
+        Color::Yellow,
+        matches!(focused, SecretsFocused::RawBinary),
+    ));
+    text.push_line(styling::child(wallet.raw_binary(), false, true));
+
+    text.push_line("");
+    text.push_line(styling::parent(
         "Fingerprint",
         Color::Green,
         matches!(focused, SecretsFocused::Fingerprint),
     ));
-    text.push_line(message::child(wallet.fingerprint(), false, true));
+    text.push_line(styling::child(wallet.fingerprint(), false, true));
 
     text.push_line("");
-    text.push_line(message::parent(
-        "Binary Checksum",
-        Color::Green,
-        matches!(focused, SecretsFocused::BinaryChecksum),
+    text.push_line(styling::line(LineKind::Success,
+        "Checksum",
+        matches!(focused, SecretsFocused::Checksum),
     ));
-    text.push_line(message::child(wallet.checksum(), false, true));
+    text.push_line(styling::line(LineKind::Child(true), wallet.checksum(), false));
 
     components::render_scrollable_text(&text, &mut app.generate.details_scroll, block, area, frame);
 
     if app.generate.secrets.showing_qr_code {
         match app.generate.secrets.focused {
-            SecretsFocused::BIP39Mnemonic => {
-                components::render_qr_code("BIP39 Mnemonic", &wallet.mnemonic(), inner, frame);
+            SecretsFocused::Mnemonic => {
+                components::render_qr_code("Mnemonic", &wallet.mnemonic(), inner, frame);
             }
-            SecretsFocused::BIP39Passphrase => {
+            SecretsFocused::Passphrase => {
                 components::render_qr_code(
                     "BIP39 Passphrase",
                     &app.generate.passphrase.lines().join("\n"),
@@ -379,30 +415,54 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
                 );
             }
             SecretsFocused::BIP32RootKey => {
-                components::render_qr_code("BIP32 Root Key", &&wallet.root_key(), inner, frame);
+                components::render_qr_code(
+                    "BIP32 Root Key",
+                    &wallet.bip32_root_key(),
+                    inner,
+                    frame,
+                );
             }
-            SecretsFocused::BIP39Seed => {
-                components::render_qr_code("BIP39 Seed", &wallet.seed(), inner, frame);
+            SecretsFocused::ExtendedPrivKey => {
+                components::render_qr_code(
+                    "Extended Private Key",
+                    &wallet.extended_priv_key(app.generate.derivation),
+                    inner,
+                    frame,
+                );
+            }
+            SecretsFocused::ExtendedPubKey => {
+                components::render_qr_code(
+                    "Extended Public Key",
+                    &wallet.extended_pub_key(app.generate.derivation),
+                    inner,
+                    frame,
+                );
+            }
+            SecretsFocused::Seed => {
+                components::render_qr_code("Seed", &wallet.seed(), inner, frame);
             }
             SecretsFocused::FilteredEntropy => {
-                components::render_qr_code("Filtered Entropy", &wallet.entropy(), inner, frame);
+                components::render_qr_code("Entropy", &wallet.entropy(), inner, frame);
+            }
+            SecretsFocused::RawBinary => {
+                components::render_qr_code("Raw Binary", &wallet.raw_binary(), inner, frame);
             }
             SecretsFocused::Fingerprint => {
                 components::render_qr_code("Fingerprint", &wallet.fingerprint(), inner, frame);
             }
-            SecretsFocused::BinaryChecksum => {
-                components::render_qr_code("Binary Checksum", &wallet.checksum(), inner, frame);
+            SecretsFocused::Checksum => {
+                components::render_qr_code("Checksum", &wallet.checksum(), inner, frame);
             }
         }
     }
 
     components::render_instructions(
         &[
-            ["tab|l/h", "next/previous"],
-            ["enter", "qr code"],
-            ["c", "copy selection"],
-            ["b", "back"],
-            ["q", "quit"],
+            ["←/→", "Navigate"],
+            ["Enter", "QR code"],
+            ["c", "Copy value"],
+            ["Esq", "Back"],
+            ["q", "Quit"],
         ],
         layout.instructions,
         frame,
@@ -456,11 +516,8 @@ pub fn render_addresses(area: Rect, layout: patterns::Layout, app: &mut App, fra
 
     frame.render_stateful_widget(
         list.block(
-            patterns::titled_block(format!(
-                "Addresses [page {}]",
-                app.generate.addresses_page + 1
-            ))
-            .padding(patterns::content_padding()),
+            patterns::titled_block(format!("Addresses [{}]", app.generate.addresses_page + 1))
+                .padding(patterns::content_padding()),
         ),
         address_area,
         &mut app.generate.addresses_list,
@@ -475,11 +532,12 @@ pub fn render_addresses(area: Rect, layout: patterns::Layout, app: &mut App, fra
 
     components::render_instructions(
         &[
-            ["tab|j/k", "next/previous"],
-            ["l/h", "switch pages"],
-            ["enter", "details"],
-            ["b", "back"],
-            ["q", "quit"],
+            ["↑/↓", "Navigate"],
+            ["←/→", "Switch"],
+            ["Enter", "Details"],
+            ["c", "Copy address"],
+            ["Esq", "Back"],
+            ["q", "Quit"],
         ],
         layout.instructions,
         frame,
@@ -510,7 +568,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
 
             KeyCode::Enter => app.generate.screen = Screen::Language,
 
-            KeyCode::Char('b') => app.current_flow = Flow::Home,
+            KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
             KeyCode::Char('q') => app.quit = true,
 
             _ => {}
@@ -522,7 +580,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
 
             KeyCode::Enter => app.generate.screen = Screen::Passphrase,
 
-            KeyCode::Char('b') => app.generate.screen = Screen::Words,
+            KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = Screen::Words,
             KeyCode::Char('q') => app.quit = true,
 
             _ => {}
@@ -579,7 +637,10 @@ pub fn key(app: &mut App, key: KeyEvent) {
                         ) {
                             Ok(w) => app.generate.wallet = Some(w),
                             Err(err) => {
-                                app.error = Some(err.to_string());
+                                app.active_popup = Some(ActivePopup {
+                                    kind: PopupKind::Error,
+                                    message: err.to_string(),
+                                });
                             }
                         }
 
@@ -587,7 +648,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
                         app.generate.focus = Some(Focus::Derivation);
                     }
 
-                    KeyCode::Char('b') => app.generate.screen = Screen::Language,
+                    KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = Screen::Language,
                     KeyCode::Char('q') => app.quit = true,
 
                     _ => {}
@@ -605,7 +666,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
                 }
                 KeyCode::Enter => app.generate.focus = Some(Focus::Page),
 
-                KeyCode::Char('b') => app.generate.screen = Screen::Passphrase,
+                KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = Screen::Passphrase,
                 KeyCode::Char('q') => app.quit = true,
 
                 _ => {}
@@ -620,7 +681,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
                 }
                 KeyCode::Enter => app.generate.focus = None,
 
-                KeyCode::Char('b') => app.generate.focus = Some(Focus::Derivation),
+                KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Derivation),
                 KeyCode::Char('q') => app.quit = true,
 
                 _ => {}
@@ -633,11 +694,12 @@ pub fn key(app: &mut App, key: KeyEvent) {
                             app.generate.details_scroll.offset.saturating_sub(1);
                     }
                     KeyCode::Down => {
-                        if app.generate.details_scroll.offset
-                            < app.generate.details_scroll.max_offset
-                        {
-                            app.generate.details_scroll.offset += 1;
-                        }
+                        app.generate.details_scroll.offset = app
+                            .generate
+                            .details_scroll
+                            .offset
+                            .saturating_add(1)
+                            .min(app.generate.details_scroll.max_offset);
                     }
 
                     KeyCode::Left | KeyCode::Char('h') => {
@@ -654,21 +716,32 @@ pub fn key(app: &mut App, key: KeyEvent) {
                     KeyCode::Char('c') => {
                         let wallet = app.generate.wallet.as_ref().unwrap();
                         let text = match app.generate.secrets.focused {
-                            SecretsFocused::BIP39Mnemonic => wallet.mnemonic(),
-                            SecretsFocused::BIP39Passphrase => {
+                            SecretsFocused::Mnemonic => wallet.mnemonic(),
+                            SecretsFocused::Passphrase => {
                                 app.generate.passphrase.lines().join("\n")
                             }
-                            SecretsFocused::BIP32RootKey => wallet.root_key(),
-                            SecretsFocused::BIP39Seed => wallet.seed(),
+                            SecretsFocused::BIP32RootKey => wallet.bip32_root_key(),
+                            SecretsFocused::ExtendedPrivKey => {
+                                wallet.extended_priv_key(app.generate.derivation)
+                            }
+                            SecretsFocused::ExtendedPubKey => {
+                                wallet.extended_pub_key(app.generate.derivation)
+                            }
+                            SecretsFocused::Seed => wallet.seed(),
                             SecretsFocused::FilteredEntropy => wallet.entropy(),
+                            SecretsFocused::RawBinary => wallet.raw_binary(),
                             SecretsFocused::Fingerprint => wallet.fingerprint(),
-                            SecretsFocused::BinaryChecksum => wallet.checksum(),
+                            SecretsFocused::Checksum => wallet.checksum(),
                         };
 
                         app.clipboard.as_mut().unwrap().set_text(text).unwrap();
+                        app.active_popup = Some(ActivePopup {
+                            kind: PopupKind::Success,
+                            message: String::from("Value copied to clipboard!"),
+                        });
                     }
 
-                    KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
+                    KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
                     KeyCode::Char('q') => app.quit = true,
 
                     _ => {}
@@ -679,14 +752,40 @@ pub fn key(app: &mut App, key: KeyEvent) {
                     KeyCode::Up | KeyCode::Char('k') => {
                         app.generate.addresses_list.select_previous()
                     }
+                    KeyCode::Enter => app.generate.show_details = !app.generate.show_details,
 
                     KeyCode::Right | KeyCode::Char('l') => app.generate.addresses_page += 1,
                     KeyCode::Left | KeyCode::Char('h') => {
                         app.generate.addresses_page = app.generate.addresses_page.saturating_sub(1)
                     }
-                    KeyCode::Enter => app.generate.show_details = !app.generate.show_details,
 
-                    KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
+                    KeyCode::Char('c') => {
+                        if let Some(index) = app.generate.addresses_list.selected() {
+                            if let Some(addr) = app
+                                .generate
+                                .wallet
+                                .as_ref()
+                                .unwrap()
+                                .addresses(&app.generate.derivation, 0, 25)
+                                .get(index)
+                            {
+                                app.clipboard
+                                    .as_mut()
+                                    .unwrap()
+                                    .set_text(&addr.address.to_string())
+                                    .unwrap();
+                                app.active_popup = Some(ActivePopup {
+                                    kind: PopupKind::Success,
+                                    message: String::from(format!(
+                                        "Address {} copied to clipboard!",
+                                        &addr.address.to_string()
+                                    )),
+                                });
+                            };
+                        };
+                    }
+
+                    KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
                     KeyCode::Char('q') => app.quit = true,
 
                     _ => {}
@@ -704,9 +803,12 @@ pub fn mouse(app: &mut App, mouse: MouseEvent) {
                     app.generate.details_scroll.offset.saturating_sub(1);
             }
             MouseEventKind::ScrollDown => {
-                if app.generate.details_scroll.offset < app.generate.details_scroll.max_offset {
-                    app.generate.details_scroll.offset += 1;
-                }
+                app.generate.details_scroll.offset = app
+                    .generate
+                    .details_scroll
+                    .offset
+                    .saturating_add(1)
+                    .min(app.generate.details_scroll.max_offset);
             }
 
             _ => {}
