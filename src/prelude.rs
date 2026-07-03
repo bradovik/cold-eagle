@@ -6,10 +6,10 @@ pub use ratatui::widgets::{
     Block, BorderType, Borders, Clear, List, ListItem, ListState, Padding, Paragraph, Scrollbar,
     ScrollbarOrientation, ScrollbarState, Tabs, TitlePosition, Wrap,
 };
-pub use styling::LineKind;
+
+pub use lines::Status;
 
 pub use crate::app::*;
-pub use crate::helpers;
 pub use crate::wallet;
 
 pub use crate::flows::*;

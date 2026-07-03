@@ -1,5 +1,3 @@
 pub mod components;
-pub mod layout;
+pub mod lines;
 pub mod patterns;
-
-pub mod styling;

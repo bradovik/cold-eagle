@@ -68,17 +68,3 @@ where
 pub fn content_padding() -> Padding {
     Padding::proportional(1)
 }
-
-pub fn message<'a>(icon: &'a str, text: &'a str, color: Color, highlight: bool) -> Line<'a> {
-    let style = Style::default().fg(color);
-    let mut content = Span::from(text);
-    if highlight {
-        content = content.style(style).bold();
-    };
-    Line::from(vec![
-        Span::raw("[").dark_gray(),
-        Span::raw(icon).style(style),
-        Span::raw("] ").dark_gray(),
-        content,
-    ])
-}

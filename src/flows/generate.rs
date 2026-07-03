@@ -155,18 +155,18 @@ pub fn passphrase(app: &mut App, frame: &mut Frame) {
     components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
 
     let notes = Text::from(vec![
-        styling::line(
-            LineKind::Info(Color::Yellow),
+        lines::status(
+            Status::Info(Color::Yellow),
             "Uppercase, lowercase and spaces are significant",
             false,
         ),
-        styling::line(
-            LineKind::Info(Color::Yellow),
+        lines::status(
+            Status::Info(Color::Yellow),
             "A different passphrase generates different addresses",
             false,
         ),
-        styling::line(
-            LineKind::Error,
+        lines::status(
+            Status::Error,
             "Without the exact passphrase, the wallet cannot be recovered",
             false,
         ),
@@ -273,11 +273,11 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
 
     let focused = &app.generate.secrets.focused;
 
-    text.push_line(Line::from(styling::parent(
-        "Mnemonic",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "Mnemonic",
         matches!(focused, SecretsFocused::Mnemonic),
-    )));
+    ));
     for i in 0..mid {
         let mut spans = vec![Span::raw(format!(
             "{:>2}. {:<width$}",
@@ -290,17 +290,17 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
             spans.push(Span::raw(format!("{:>2}. {}", i + mid + 1, right)));
         }
 
-        text.push_line(Line::from(styling::child(
+        text.push_line(lines::branch(
             Line::from(spans).to_string(),
-            false,
             (i + 1) >= mid,
-        )))
+            false,
+        ))
     }
     text.push_line("");
     if !&app.generate.passphrase.is_empty() {
-        text.push_line(styling::parent(
-            "Passphrase",
+        text.push_line(lines::selection(
             Color::Yellow,
+            "Passphrase",
             matches!(focused, SecretsFocused::Passphrase),
         ));
         let lines = app.generate.passphrase.lines();
@@ -318,86 +318,87 @@ pub fn render_secrets(area: Rect, layout: patterns::Layout, app: &mut App, frame
                 l.to_string()
             };
 
-            text.push_line(styling::child(line, false, is_last));
+            text.push_line(lines::branch(line, is_last, false));
         }
     } else {
-        text.push_line(styling::parent(
-            "Passphrase: No",
+        text.push_line(lines::selection(
             Color::Green,
+            "No Passphrase",
             matches!(focused, SecretsFocused::Passphrase),
         ));
     }
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "BIP32 Root Key",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "BIP32 Root Key",
         matches!(focused, SecretsFocused::BIP32RootKey),
     ));
-    text.push_line(styling::child(wallet.bip32_root_key(), false, true));
+    text.push_line(lines::branch(wallet.bip32_root_key(), true, false));
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "Extended Private Key",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "Extended Private Key",
         matches!(focused, SecretsFocused::ExtendedPrivKey),
     ));
-    text.push_line(styling::child(
+    text.push_line(lines::branch(
         wallet.extended_priv_key(app.generate.derivation),
-        false,
         true,
+        false,
     ));
 
     text.push_line("");
-    text.push_line(styling::parent(
+    text.push_line(lines::selection(
+        Color::Green,
         "Extended Public Key",
-        Color::Yellow,
         matches!(focused, SecretsFocused::ExtendedPubKey),
     ));
-    text.push_line(styling::child(
+    text.push_line(lines::branch(
         wallet.extended_pub_key(app.generate.derivation),
-        false,
         true,
+        false,
     ));
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "Seed",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "Seed",
         matches!(focused, SecretsFocused::Seed),
     ));
-    text.push_line(styling::child(wallet.seed(), false, true));
+    text.push_line(lines::branch(wallet.seed(), true, false));
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "Filtered Entropy",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "Filtered Entropy",
         matches!(focused, SecretsFocused::FilteredEntropy),
     ));
-    text.push_line(styling::child(wallet.entropy(), false, true));
+    text.push_line(lines::branch(wallet.entropy(), true, false));
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "Raw Binary",
+    text.push_line(lines::selection(
         Color::Yellow,
+        "Raw Binary",
         matches!(focused, SecretsFocused::RawBinary),
     ));
-    text.push_line(styling::child(wallet.raw_binary(), false, true));
+    text.push_line(lines::branch(wallet.raw_binary(), true, false));
 
     text.push_line("");
-    text.push_line(styling::parent(
-        "Fingerprint",
+    text.push_line(lines::selection(
         Color::Green,
+        "Fingerprint",
         matches!(focused, SecretsFocused::Fingerprint),
     ));
-    text.push_line(styling::child(wallet.fingerprint(), false, true));
+    text.push_line(lines::branch(wallet.fingerprint(), true, false));
 
     text.push_line("");
-    text.push_line(styling::line(LineKind::Success,
+    text.push_line(lines::selection(
+        Color::Green,
         "Checksum",
         matches!(focused, SecretsFocused::Checksum),
     ));
-    text.push_line(styling::line(LineKind::Child(true), wallet.checksum(), false));
+    text.push_line(lines::branch(wallet.checksum(), true, false));
 
     components::render_scrollable_text(&text, &mut app.generate.details_scroll, block, area, frame);
 
@@ -658,7 +659,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
 
         Screen::Result(_) => match app.generate.focus {
             Some(Focus::Derivation) => match key_code {
-                KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
+                KeyCode::Right | KeyCode::Char('l') => {
                     app.generate.derivation = app.generate.derivation.next();
                 }
                 KeyCode::Left | KeyCode::Char('h') => {
@@ -673,7 +674,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
             },
 
             Some(Focus::Page) => match key_code {
-                KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
+                KeyCode::Right | KeyCode::Char('l') => {
                     app.generate.result_screen = app.generate.result_screen.next()
                 }
                 KeyCode::Left | KeyCode::Char('h') => {
@@ -705,7 +706,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
                     KeyCode::Left | KeyCode::Char('h') => {
                         app.generate.secrets.focused = app.generate.secrets.focused.previous();
                     }
-                    KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
+                    KeyCode::Right | KeyCode::Char('l') => {
                         app.generate.secrets.focused = app.generate.secrets.focused.next();
                     }
                     KeyCode::Enter => {

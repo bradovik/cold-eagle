@@ -30,65 +30,48 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         Line::raw(r#"      >/-,\       "#).bold().yellow(),
         Line::raw(r#"    ""`  |_\      "#).bold().yellow(),
         Line::raw(""),
-        styling::line(
-            LineKind::Info(Color::Yellow),
+        lines::status(
+            Status::Info(Color::Yellow),
             "Inspired by the functionalities of Ian Coleman (BIP-39)",
             false,
         ),
         Line::raw(""),
-        styling::line(
-            LineKind::Parent(Color::Yellow),
-            "Official repository",
-            false,
-        ),
-        styling::line(
-            LineKind::Child(true),
-            "github.com/victorhonos/naked-eagle",
-            false,
-        ),
+        lines::status(Status::Bullet(Color::Yellow), "Official repository", false),
+        lines::branch("github.com/victorhonos/naked-eagle", true, false),
         Line::from(""),
-        Line::from(styling::parent("Security Reminders", Color::Green, true)),
-        Line::from(styling::child(
+        lines::status(Status::Bullet(Color::Green), "Security Reminders", true),
+        lines::branch(
             "Use this tool on an offline computer whenever possible",
             false,
             false,
-        )),
-        Line::from(styling::child(
-            "Tails OS is recommended for maximum privacy and security",
+        ),
+        lines::branch(
+            "This tool stores no data. Back up everything yourself",
             false,
             false,
-        )),
-        Line::from(styling::child(
+        ),
+        lines::branch(
             "Never share or photograph your mnemonic or private keys",
             false,
             false,
-        )),
-        Line::from(styling::child(
+        ),
+        lines::branch(
             "Every mnemonic must contain a valid BIP39 checksum",
             false,
             false,
-        )),
-        Line::from(styling::child(
+        ),
+        lines::branch(
             "Verify addresses before receiving or sending funds",
-            false,
-            false,
-        )),
-        Line::from(styling::child(
-            "This tool stores no data. Back up everything yourself",
-            false,
             true,
-        )),
-        Line::from(""),
-        Line::from(styling::parent("Why Offline?", Color::White, true)),
-        Line::from(styling::child(
-            "Offline generation reduces your for hackers",
             false,
-            true,
-        )),
+        ),
         Line::from(""),
-        Line::from(styling::line(LineKind::Success, "Mnemonic in multiple languages", false)),
-        Line::from(styling::line(LineKind::Success, "Multiple derivation paths", false)),
-        Line::from(styling::line(LineKind::Success, "You only need a terminal :)", true)),
+        lines::status(Status::Bullet(Color::White), "Why Offline?", true),
+        lines::branch("Offline generation reduces your for hackers", true, false),
+        Line::from(""),
+        lines::status(Status::Success, "Mnemonic in multiple languages", false),
+        lines::status(Status::Success, "Multiple derivation paths", false),
+        lines::status(Status::Success, "You only need a terminal :)", true),
     ]);
 
     components::render_scrollable_text(

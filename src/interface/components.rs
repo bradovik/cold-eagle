@@ -12,7 +12,7 @@ pub fn render_text(
     let inner = block.inner(area);
     let formated_content: Vec<Line<'_>> = text
         .iter()
-        .map(|raw_text: &Line<'_>| helpers::truncate_line(&raw_text, inner.width))
+        .map(|raw_text: &Line<'_>| lines::truncate(&raw_text, inner.width))
         .collect();
 
     frame.render_widget(
@@ -74,7 +74,7 @@ pub fn render_scrollable_text(
     let inner = block.inner(area);
     let formated_content: Vec<Line<'_>> = text
         .iter()
-        .map(|raw_text: &Line<'_>| helpers::truncate_line(&raw_text, inner.width))
+        .map(|raw_text: &Line<'_>| lines::truncate(&raw_text, inner.width))
         .collect();
 
     let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight);
@@ -173,6 +173,26 @@ pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame
     frame.render_widget(widget, inner);
 }
 
+pub fn centered_rect(percent_x: u16, height: u16, r: Rect) -> Rect {
+    let popup_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Fill(1),
+            Constraint::Length(height),
+            Constraint::Fill(1),
+        ])
+        .split(r);
+
+    Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage((100 - percent_x) / 2),
+            Constraint::Percentage(percent_x),
+            Constraint::Percentage((100 - percent_x) / 2),
+        ])
+        .split(popup_layout[1])[1]
+}
+
 pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
     let dim_overlay = Block::new().style(Style::new().add_modifier(Modifier::DIM));
     frame.render_widget(dim_overlay, frame.area());
@@ -204,7 +224,7 @@ pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
         Line::from("Press any key to close").italic(),
     ]);
 
-    let area = helpers::centered_rect(50, (content.height() + 4) as u16, frame.area());
+    let area = centered_rect(50, (content.height() + 4) as u16, frame.area());
     let block = patterns::titled_block(title)
         .padding(patterns::content_padding())
         .border_style(style);
@@ -212,7 +232,7 @@ pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
 
     content = content
         .iter()
-        .map(|l| helpers::truncate_line(&l, inner_block.width))
+        .map(|l| lines::truncate(&l, inner_block.width))
         .collect();
 
     frame.render_widget(Clear, area);
