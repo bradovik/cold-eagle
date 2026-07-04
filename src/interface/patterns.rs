@@ -1,11 +1,12 @@
 use crate::prelude::*;
 
-pub fn color() -> Style {
-    Style::default().yellow()
+pub fn accent_color() -> Color {
+    Color::Cyan
 }
-pub fn on_color() -> Style {
-    Style::default().black().on_yellow()
+pub fn bg_style() -> Style {
+    Style::default().fg(Color::Black).bg(accent_color())
 }
+
 pub fn block() -> Block<'static> {
     Block::default()
         .title_style(Style::reset())
@@ -20,6 +21,10 @@ pub fn titled_block<T: AsRef<str>>(title: T) -> Block<'static> {
         .title(Line::from(format!(" {} ", title.as_ref())).bold())
         .title_position(TitlePosition::Top)
         .title_alignment(Alignment::Left)
+}
+
+pub fn content_padding() -> Padding {
+    Padding::proportional(1)
 }
 
 pub struct Layout {
@@ -46,7 +51,7 @@ pub fn layout(area: Rect) -> Layout {
 }
 
 pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
-    List::new(list).highlight_style(on_color().bold())
+    List::new(list).highlight_style(bg_style().bold())
 }
 pub fn list_state() -> ListState {
     ListState::default().with_selected(Some(0))
@@ -61,10 +66,6 @@ where
         .map(|s| Line::from(s.as_ref().to_owned()))
         .collect();
     Tabs::new(lines)
-        .highlight_style(color().bold())
+        .highlight_style(Style::new().fg(accent_color()).bold())
         .divider(Span::raw(divider.to_owned()).dark_gray())
-}
-
-pub fn content_padding() -> Padding {
-    Padding::proportional(1)
 }

@@ -1,16 +1,12 @@
-pub use ratatui::Frame;
-pub use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
-pub use ratatui::style::{Color, Modifier, Style, Stylize};
-pub use ratatui::text::{Line, Span, Text};
-pub use ratatui::widgets::{
-    Block, BorderType, Borders, Clear, List, ListItem, ListState, Padding, Paragraph, Scrollbar,
-    ScrollbarOrientation, ScrollbarState, Tabs, TitlePosition, Wrap,
+pub use ratatui::{
+    Frame,
+    crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
+    style::{Color, Modifier, Style, Stylize},
+    text::{Line, Span, Text},
+    widgets::{
+        Block, BorderType, Borders, Clear, List, ListItem, ListState, Padding, Paragraph,
+        Scrollbar, ScrollbarOrientation, ScrollbarState, Tabs, TitlePosition, Wrap,
+    },
 };
-
-pub use lines::Status;
-
-pub use crate::app::*;
-pub use crate::wallet;
-
-pub use crate::flows::*;
-pub use crate::interface::*;
+pub use ratatui_textarea::TextArea;

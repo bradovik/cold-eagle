@@ -1,23 +1,13 @@
-use naked_eagle::prelude::*;
-
 use color_eyre::eyre::Result;
+use naked_eagle::app::App;
 use ratatui::DefaultTerminal;
-use ratatui::crossterm::event::{DisableMouseCapture, EnableMouseCapture};
-use ratatui::crossterm::execute;
-use std::io::stdout;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
-
     let terminal = ratatui::init();
-    execute!(stdout(), EnableMouseCapture)?;
-
-    let mut app = App::new();
+    let mut app: App = App::new();
     let result = run(terminal, &mut app);
-
     ratatui::restore();
-    execute!(stdout(), DisableMouseCapture)?;
-
     result
 }
 

@@ -1,6 +1,27 @@
+use crate::app::scroll::ScrollState;
 use crate::prelude::*;
+use crate::{
+    app::{App, Flow, popup},
+    interface::{
+        components,
+        lines::{self, Status},
+        patterns,
+    },
+};
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent, MouseEventKind};
+pub struct HomeState {
+    pub scroll: ScrollState,
+}
+impl HomeState {
+    pub fn new() -> Self {
+        Self {
+            scroll: ScrollState {
+                offset: 0,
+                max_offset: 0,
+            },
+        }
+    }
+}
 
 pub fn render(frame: &mut Frame, app: &mut App) {
     let layout = patterns::layout(frame.area());
@@ -8,30 +29,45 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_navigation(&["Home"], ">", 0, layout.navigation, frame);
 
     let content = Text::from(vec![
-        Line::raw(r#"    ____     _____"#).bold().yellow(),
-        Line::raw(r#"   /  \  _.-'_.-' "#).bold().yellow(),
-        Line::raw(r#"   \  _\/   _/    "#).bold().yellow(),
-        Line::raw(r#" ___)/   __<      "#).bold().yellow(),
+        Line::raw(r#"    ____     _____"#)
+            .fg(patterns::accent_color())
+            .bold(),
+        Line::raw(r#"   /  \  _.-'_.-' "#)
+            .fg(patterns::accent_color())
+            .bold(),
+        Line::raw(r#"   \  _\/   _/    "#)
+            .fg(patterns::accent_color())
+            .bold(),
+        Line::raw(r#" ___)/   __<      "#)
+            .fg(patterns::accent_color())
+            .bold(),
         Line::from(vec![
-            Span::raw(r#"<'-;:\_  _\   "#).bold().yellow(),
+            Span::raw(r#"<'-;:\_  _\   "#)
+                .fg(patterns::accent_color())
+                .bold(),
             Span::raw("Welcome to:"),
         ]),
         Line::from(vec![
-            Span::raw(r#"    '; \_\    "#).bold().yellow(),
+            Span::raw(r#"    '; \_\    "#)
+                .fg(patterns::accent_color())
+                .bold(),
             Span::raw(format!(
                 " {} v{} ",
                 env!("CARGO_PKG_NAME"),
                 env!("CARGO_PKG_VERSION")
             ))
-            .black()
-            .on_yellow(),
+            .style(patterns::bg_style()),
         ])
         .bold(),
-        Line::raw(r#"      >/-,\       "#).bold().yellow(),
-        Line::raw(r#"    ""`  |_\      "#).bold().yellow(),
+        Line::raw(r#"      >/-,\       "#)
+            .fg(patterns::accent_color())
+            .bold(),
+        Line::raw(r#"    ""`  |_\      "#)
+            .fg(patterns::accent_color())
+            .bold(),
         Line::raw(""),
         lines::status(
-            Status::Info(Color::Yellow),
+            Status::Info(Color::Green),
             "Inspired by the functionalities of Ian Coleman (BIP-39)",
             false,
         ),
@@ -66,7 +102,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
             false,
         ),
         Line::from(""),
-        lines::status(Status::Bullet(Color::White), "Why Offline?", true),
+        lines::status(Status::Bullet(Color::default()), "Why Offline?", true),
         lines::branch("Offline generation reduces your for hackers", true, false),
         Line::from(""),
         lines::status(Status::Success, "Mnemonic in multiple languages", false),
@@ -109,7 +145,7 @@ pub fn key(app: &mut App, key: KeyEvent) {
             'g' => app.current_flow = Flow::Generate,
             'i' => app.current_flow = Flow::Import,
 
-            'q' => app.quit = true,
+            'q' => app.popup = popup::quit(),
 
             _ => {}
         },

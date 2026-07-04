@@ -2,10 +2,13 @@ pub mod generate;
 pub mod home;
 pub mod import;
 
-use crate::prelude::*;
+use crate::{
+    app::{App, Flow},
+    interface::components,
+    prelude::*,
+};
 
 use color_eyre::eyre::{Ok, Result};
-use ratatui::crossterm::event::{self, Event};
 
 pub fn render(frame: &mut Frame, app: &mut App) {
     match app.current_flow {
@@ -14,7 +17,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         Flow::Import => import::render(frame, &mut *app),
     }
 
-    if let Some(popup) = &app.active_popup {
+    if let Some(popup) = &app.popup {
         components::render_popup(frame, popup);
     }
 }
@@ -22,8 +25,16 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 pub fn update(app: &mut App) -> Result<()> {
     match event::read()? {
         Event::Key(key) => {
-            if app.active_popup.is_some() {
-                app.active_popup = None;
+            if let Some(popup) = app.popup.take() {
+                match key.code {
+                    KeyCode::Enter => {
+                        if let Some(action) = popup.action {
+                            App::execute(action, app);
+                        }
+                    }
+                    _ => {}
+                }
+
                 return Ok(());
             }
 

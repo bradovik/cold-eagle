@@ -1,10 +1,12 @@
-use crate::prelude::*;
+pub mod state;
+
+use crate::{app::App, prelude::*};
 
 pub enum Screen {
-    EnterMnemonic,
-    EnterPassphrase,
-    SelectDerivation,
-    ShowAddresses,
+    Mnemonic,
+    Passphrase,
+    Derivation,
+    Result,
 }
 pub enum AddressType {
     P2PKH,
@@ -13,14 +15,10 @@ pub enum AddressType {
     P2TR,
 }
 
-const _TABS: &[&str] = &[""];
-
-/* { Events } */
-
 pub fn render(_frame: &mut Frame, app: &mut App) {
     match &app.import.screen {
         _ => {}
     }
 }
 
-//pub fn key(app: &mut App, key: KeyEvent) {}
+pub fn key(key: KeyEvent, app: &mut App) {}

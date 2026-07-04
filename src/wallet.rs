@@ -1,4 +1,6 @@
-use crate::prelude::*;
+pub mod derivation;
+
+pub use derivation::Derivation;
 
 use bip39::{Language, Mnemonic};
 use bitcoin::bip32::{Fingerprint, Xpriv, Xpub};

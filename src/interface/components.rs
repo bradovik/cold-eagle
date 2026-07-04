@@ -1,5 +1,11 @@
-use crate::prelude::*;
-
+use crate::{
+    app::{
+        popup::{Popup, PopupKind},
+        scroll::ScrollState,
+    },
+    interface::{lines, patterns},
+    prelude::*,
+};
 use ratatui_textarea::TextArea;
 
 pub fn render_text(
@@ -37,6 +43,7 @@ pub fn render_navigation(
             env!("CARGO_PKG_NAME"),
             env!("CARGO_PKG_VERSION")
         ))
+        .bold()
         .right_aligned(),
     );
     frame.render_widget(tabs_selected.block(block), area);
@@ -56,7 +63,7 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
         if index > 0 {
             spans.push(Span::raw(format!(" {} ", ratatui::symbols::DOT)).dark_gray());
         }
-        spans.push(Span::raw(i[0].to_string()).style(patterns::color()));
+        spans.push(Span::raw(i[0].to_string()).style(patterns::accent_color()));
         spans.push(Span::raw(" ").dark_gray());
         spans.push(Span::raw(i[1].to_string()));
     }
@@ -105,8 +112,12 @@ pub fn render_input<'a>(
     frame: &mut Frame,
 ) {
     let block = if focused {
-        text_area.set_cursor_style(Style::default().on_white());
-        block.border_style(patterns::color())
+        text_area.set_cursor_style(
+            Style::default()
+                .bg(patterns::accent_color())
+                .add_modifier(Modifier::RAPID_BLINK),
+        );
+        block.border_style(patterns::accent_color())
     } else {
         text_area.set_cursor_style(Style::default());
         block
@@ -124,7 +135,7 @@ pub fn render_input<'a>(
 pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
     let block = patterns::titled_block(title)
         .padding(Padding::new(1, 1, 1, 0))
-        .border_style(patterns::color());
+        .border_style(patterns::accent_color());
 
     if content.as_ref().is_empty() {
         let block_area = Rect {
@@ -173,7 +184,7 @@ pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame
     frame.render_widget(widget, inner);
 }
 
-pub fn centered_rect(percent_x: u16, height: u16, r: Rect) -> Rect {
+pub fn centered_rect(width: u16, height: u16, r: Rect) -> Rect {
     let popup_layout = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
@@ -186,14 +197,14 @@ pub fn centered_rect(percent_x: u16, height: u16, r: Rect) -> Rect {
     Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
-            Constraint::Percentage((100 - percent_x) / 2),
-            Constraint::Percentage(percent_x),
-            Constraint::Percentage((100 - percent_x) / 2),
+            Constraint::Fill(1),
+            Constraint::Length(width),
+            Constraint::Fill(1),
         ])
         .split(popup_layout[1])[1]
 }
 
-pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
+pub fn render_popup(frame: &mut Frame, popup: &Popup) {
     let dim_overlay = Block::new().style(Style::new().add_modifier(Modifier::DIM));
     frame.render_widget(dim_overlay, frame.area());
 
@@ -221,10 +232,36 @@ pub fn render_popup(frame: &mut Frame, popup: &ActivePopup) {
     let mut content = Text::from(vec![
         Line::from(popup.message.to_string()).style(style).bold(),
         Line::raw(""),
-        Line::from("Press any key to close").italic(),
+        Line::from(vec![
+            Span::from("Press"),
+            Span::from(" any key ").bold(),
+            Span::from("to close"),
+        ])
+        .italic(),
     ]);
 
-    let area = centered_rect(50, (content.height() + 4) as u16, frame.area());
+    if popup.action.is_some() {
+        content.push_line(
+            Line::from(vec![
+                Span::from("Press"),
+                Span::from(" Enter ").bold(),
+                Span::from("to confirm"),
+            ])
+            .italic(),
+        );
+    };
+
+    let area = centered_rect(
+        content
+            .lines
+            .iter()
+            .map(|l| l.to_string().chars().count())
+            .max()
+            .unwrap() as u16
+            + 6,
+        (content.height() + 4) as u16,
+        frame.area(),
+    );
     let block = patterns::titled_block(title)
         .padding(patterns::content_padding())
         .border_style(style);
