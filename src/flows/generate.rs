@@ -1,9 +1,8 @@
 pub mod language;
 pub mod passphrase;
 pub mod result;
-pub mod words;
-
 pub mod state;
+pub mod words;
 
 use crate::{app::App, helpers, prelude::*};
 

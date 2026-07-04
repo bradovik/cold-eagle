@@ -2,9 +2,11 @@ pub mod addresses;
 pub mod secrets;
 
 use crate::{
-    app::{
-        App, AppAction, popup,
-    }, flows::generate::state::Focus, interface::{components, patterns}, prelude::*, wallet::Derivation,
+    app::{App, AppAction, popup},
+    flows::generate::state::Focus,
+    interface::{components, patterns},
+    prelude::*,
+    wallet::Derivation,
 };
 
 #[derive(Copy, Clone, PartialEq)]
@@ -118,94 +120,9 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         },
 
         None => match app.generate.result_screen {
-            Screen::Secrets => match key_code {
-                KeyCode::Up => {
-                    app.generate.details_scroll.offset =
-                        app.generate.details_scroll.offset.saturating_sub(1);
-                }
-                KeyCode::Down => {
-                    app.generate.details_scroll.offset = app
-                        .generate
-                        .details_scroll
-                        .offset
-                        .saturating_add(1)
-                        .min(app.generate.details_scroll.max_offset);
-                }
+            Screen::Secrets => secrets::key(key_code, app),
 
-                KeyCode::Left | KeyCode::Char('h') => {
-                    app.generate.secrets.focused = app.generate.secrets.focused.previous();
-                }
-                KeyCode::Right | KeyCode::Char('l') => {
-                    app.generate.secrets.focused = app.generate.secrets.focused.next();
-                }
-                KeyCode::Enter => {
-                    app.generate.secrets.showing_qr_code = !app.generate.secrets.showing_qr_code;
-                }
-
-                KeyCode::Char('c') => {
-                    let wallet = app.generate.wallet.as_ref().unwrap();
-                    let text = match app.generate.secrets.focused {
-                        secrets::Focused::Mnemonic => wallet.mnemonic(),
-                        secrets::Focused::Passphrase => app.generate.passphrase.lines().join("\n"),
-                        secrets::Focused::BIP32RootKey => wallet.bip32_root_key(),
-                        secrets::Focused::ExtendedPrivKey => {
-                            wallet.extended_priv_key(app.generate.derivation)
-                        }
-                        secrets::Focused::ExtendedPubKey => {
-                            wallet.extended_pub_key(app.generate.derivation)
-                        }
-                        secrets::Focused::Seed => wallet.seed(),
-                        secrets::Focused::FilteredEntropy => wallet.entropy(),
-                        secrets::Focused::RawBinary => wallet.raw_binary(),
-                        secrets::Focused::Fingerprint => wallet.fingerprint(),
-                        secrets::Focused::Checksum => wallet.checksum(),
-                    };
-
-                    app.clipboard.as_mut().unwrap().set_text(text).unwrap();
-                    app.popup = popup::copied();
-                }
-
-                KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
-                KeyCode::Char('q') => app.popup = popup::quit(),
-
-                _ => {}
-            },
-
-            Screen::Addresses => match key_code {
-                KeyCode::Down | KeyCode::Char('j') => app.generate.addresses_list.select_next(),
-                KeyCode::Up | KeyCode::Char('k') => app.generate.addresses_list.select_previous(),
-                KeyCode::Enter => app.generate.show_details = !app.generate.show_details,
-
-                KeyCode::Right | KeyCode::Char('l') => app.generate.addresses_page += 1,
-                KeyCode::Left | KeyCode::Char('h') => {
-                    app.generate.addresses_page = app.generate.addresses_page.saturating_sub(1)
-                }
-
-                KeyCode::Char('c') => {
-                    if let Some(index) = app.generate.addresses_list.selected() {
-                        if let Some(addr) = app
-                            .generate
-                            .wallet
-                            .as_ref()
-                            .unwrap()
-                            .addresses(&app.generate.derivation, 0, 25)
-                            .get(index)
-                        {
-                            app.clipboard
-                                .as_mut()
-                                .unwrap()
-                                .set_text(&addr.address.to_string())
-                                .unwrap();
-                            app.popup = popup::copied();
-                        };
-                    };
-                }
-
-                KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
-                KeyCode::Char('q') => app.popup = popup::quit(),
-
-                _ => {}
-            },
+            Screen::Addresses => addresses::key(key_code, app),
         },
     }
 }

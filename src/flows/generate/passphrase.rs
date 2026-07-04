@@ -17,21 +17,21 @@ use crate::{
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = patterns::layout(frame.area());
 
-    components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
+    components::render_navigation(&app.generate.navigation, ">", 3, layout.navigation, frame);
 
     let notes = Text::from(vec![
         lines::status(
-            Status::Info(Color::Yellow),
+            Status::Info(Color::default()),
             "Uppercase, lowercase and spaces are significant",
             false,
         ),
         lines::status(
-            Status::Info(Color::Yellow),
+            Status::Info(Color::default()),
             "A different passphrase generates different addresses",
             false,
         ),
         lines::status(
-            Status::Error,
+            Status::Info(Color::Yellow),
             "Without the exact passphrase, the wallet cannot be recovered",
             false,
         ),
@@ -62,7 +62,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     if app.generate.editing_passphrase {
-        components::render_instructions(&[["esq", "leave"]], layout.instructions, frame);
+        components::render_instructions(&[["Esq", "leave"]], layout.instructions, frame);
     } else {
         components::render_instructions(
             &[

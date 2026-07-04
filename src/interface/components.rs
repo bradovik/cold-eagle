@@ -63,9 +63,9 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
         if index > 0 {
             spans.push(Span::raw(format!(" {} ", ratatui::symbols::DOT)).dark_gray());
         }
-        spans.push(Span::raw(i[0].to_string()).style(patterns::accent_color()));
-        spans.push(Span::raw(" ").dark_gray());
-        spans.push(Span::raw(i[1].to_string()));
+        spans.push(Span::raw(i[0]).bold().fg(patterns::accent_color()));
+        spans.push(Span::raw(" "));
+        spans.push(Span::raw(i[1]));
     }
 
     frame.render_widget(Paragraph::new(Line::from(spans)), inner_area);

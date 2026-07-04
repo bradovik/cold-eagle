@@ -3,7 +3,11 @@ pub mod scroll;
 
 use arboard::Clipboard;
 
-use crate::flows::{generate::{GenerateScreen, state::GenerateState}, home::HomeState, import::state::ImportState};
+use crate::flows::{
+    generate::{GenerateScreen, state::GenerateState},
+    home::HomeState,
+    import::state::ImportState,
+};
 
 pub enum AppAction {
     LeaveGenerateResult,
@@ -41,12 +45,8 @@ impl App {
 
     pub fn execute(action: AppAction, app: &mut App) {
         match action {
-            AppAction::LeaveGenerateResult => {
-                app.generate.screen = GenerateScreen::Passphrase;
-            }
-            AppAction::Quit => {
-                app.quit = true;
-            }
+            AppAction::LeaveGenerateResult => app.generate.screen = GenerateScreen::Passphrase,
+            AppAction::Quit => app.quit = true,
         }
     }
 }

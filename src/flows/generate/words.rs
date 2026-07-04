@@ -8,7 +8,7 @@ use crate::{
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = patterns::layout(frame.area());
 
-    components::render_navigation(&app.generate.navigation, ">", 2, layout.navigation, frame);
+    components::render_navigation(&app.generate.navigation, ">", 1, layout.navigation, frame);
 
     let list = patterns::list(
         GenerateState::words()

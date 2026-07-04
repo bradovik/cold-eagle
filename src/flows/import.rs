@@ -1,9 +1,10 @@
+pub mod mnemonic;
 pub mod state;
 
 use crate::{app::App, prelude::*};
 
-pub enum Screen {
-    Mnemonic,
+pub enum ImportScreen {
+    Secret,
     Passphrase,
     Derivation,
     Result,
@@ -15,10 +16,16 @@ pub enum AddressType {
     P2TR,
 }
 
-pub fn render(_frame: &mut Frame, app: &mut App) {
+pub fn render(frame: &mut Frame, app: &mut App) {
     match &app.import.screen {
+        ImportScreen::Secret => mnemonic::render(app, frame),
         _ => {}
     }
 }
 
-pub fn key(key: KeyEvent, app: &mut App) {}
+pub fn key(key: KeyEvent, app: &mut App) {
+    match &app.import.screen {
+        ImportScreen::Secret => mnemonic::key(key, app),
+        _ => {}
+    }
+}

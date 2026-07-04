@@ -6,6 +6,8 @@ use crate::{
     wallet::{Derivation, Wallet},
 };
 
+pub const ADDRESSES_PER_PAGE: usize = 25;
+
 #[derive(PartialEq)]
 pub enum Focus {
     Derivation,

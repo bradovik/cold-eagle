@@ -41,7 +41,7 @@ pub fn update(app: &mut App) -> Result<()> {
             match app.current_flow {
                 Flow::Home => home::key(app, key),
                 Flow::Generate => generate::key(app, key),
-                _ => {}
+                Flow::Import => import::key(key, app),
             }
         }
 

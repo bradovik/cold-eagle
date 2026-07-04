@@ -41,7 +41,11 @@ pub fn status<'a>(status: Status, text: impl Into<Cow<'a, str>>, highlight: bool
 }
 
 pub fn branch<'a>(text: impl Into<Cow<'a, str>>, is_last: bool, highlight: bool) -> Line<'a> {
-    let glyph = if is_last { " └─ " } else { " ├─ " };
+    let glyph = if is_last {
+        format!(" └{} ", symbols::DOT)
+    } else {
+        format!(" ├{} ", symbols::DOT)
+    };
     let text_style = if highlight {
         Style::new().bold()
     } else {

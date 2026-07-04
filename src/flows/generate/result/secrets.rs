@@ -1,5 +1,6 @@
 use crate::{
-    app::App,
+    app::{App, popup},
+    flows::generate::state::Focus,
     interface::{components, lines, patterns},
     prelude::*,
 };
@@ -241,6 +242,57 @@ pub fn render(area: Rect, layout: patterns::Layout, app: &mut App, frame: &mut F
         layout.instructions,
         frame,
     );
+}
+
+pub fn key(key_code: KeyCode, app: &mut App) {
+    match key_code {
+        KeyCode::Up => {
+            app.generate.details_scroll.offset =
+                app.generate.details_scroll.offset.saturating_sub(1);
+        }
+        KeyCode::Down => {
+            app.generate.details_scroll.offset = app
+                .generate
+                .details_scroll
+                .offset
+                .saturating_add(1)
+                .min(app.generate.details_scroll.max_offset);
+        }
+
+        KeyCode::Left | KeyCode::Char('h') => {
+            app.generate.secrets.focused = app.generate.secrets.focused.previous();
+        }
+        KeyCode::Right | KeyCode::Char('l') => {
+            app.generate.secrets.focused = app.generate.secrets.focused.next();
+        }
+        KeyCode::Enter => {
+            app.generate.secrets.showing_qr_code = !app.generate.secrets.showing_qr_code;
+        }
+
+        KeyCode::Char('c') => {
+            let wallet = app.generate.wallet.as_ref().unwrap();
+            let text = match app.generate.secrets.focused {
+                Focused::Mnemonic => wallet.mnemonic(),
+                Focused::Passphrase => app.generate.passphrase.lines().join("\n"),
+                Focused::BIP32RootKey => wallet.bip32_root_key(),
+                Focused::ExtendedPrivKey => wallet.extended_priv_key(app.generate.derivation),
+                Focused::ExtendedPubKey => wallet.extended_pub_key(app.generate.derivation),
+                Focused::Seed => wallet.seed(),
+                Focused::FilteredEntropy => wallet.entropy(),
+                Focused::RawBinary => wallet.raw_binary(),
+                Focused::Fingerprint => wallet.fingerprint(),
+                Focused::Checksum => wallet.checksum(),
+            };
+
+            app.clipboard.as_mut().unwrap().set_text(text).unwrap();
+            app.popup = popup::copied();
+        }
+
+        KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Page),
+        KeyCode::Char('q') => app.popup = popup::quit(),
+
+        _ => {}
+    }
 }
 
 pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {

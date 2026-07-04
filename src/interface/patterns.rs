@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 pub fn accent_color() -> Color {
-    Color::Cyan
+    Color::Green
 }
 pub fn bg_style() -> Style {
     Style::default().fg(Color::Black).bg(accent_color())
