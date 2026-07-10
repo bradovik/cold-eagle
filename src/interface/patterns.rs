@@ -1,52 +1,43 @@
 use crate::prelude::*;
+use ratatui::layout::Layout;
 
 pub fn accent_color() -> Color {
-    Color::Green
+    Color::Yellow
 }
 pub fn bg_style() -> Style {
     Style::default().fg(Color::Black).bg(accent_color())
 }
 
 pub fn block() -> Block<'static> {
-    Block::default()
-        .title_style(Style::reset())
-        .padding(Padding::horizontal(2))
-        .borders(Borders::ALL)
+    Block::bordered()
+        .padding(Padding::horizontal(1))
         .border_type(BorderType::Rounded)
         .border_style(Style::default().dark_gray())
+        .title_style(Style::reset())
 }
 
 pub fn titled_block<T: AsRef<str>>(title: T) -> Block<'static> {
     block()
-        .title(Line::from(format!(" {} ", title.as_ref())).bold())
-        .title_position(TitlePosition::Top)
-        .title_alignment(Alignment::Left)
+        .title_top(Line::from(format!(r#" {} "#, title.as_ref())))
+        .title_alignment(Alignment::Center)
 }
 
-pub fn content_padding() -> Padding {
-    Padding::proportional(1)
-}
-
-pub struct Layout {
-    pub navigation: Rect,
+pub struct AppLayout {
     pub content: Rect,
     pub instructions: Rect,
 }
-pub fn layout(area: Rect) -> Layout {
-    let inner_block = Block::default().padding(Padding::uniform(1)).inner(area);
+pub fn layout(frame: &mut Frame) -> AppLayout {
+    let [content_area, instructions_area] = Layout::default()
+        .constraints([Constraint::Min(0), Constraint::Length(1)])
+        .areas(
+            Block::new()
+                .padding(Padding::uniform(1))
+                .inner(frame.area()),
+        );
 
-    let [navigation, content, instructions] = ratatui::layout::Layout::default()
-        .constraints([
-            Constraint::Length(3),
-            Constraint::Min(0),
-            Constraint::Length(3),
-        ])
-        .areas(inner_block);
-
-    Layout {
-        navigation,
-        content,
-        instructions,
+    AppLayout {
+        content: content_area,
+        instructions: instructions_area,
     }
 }
 
@@ -55,17 +46,4 @@ pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
 }
 pub fn list_state() -> ListState {
     ListState::default().with_selected(Some(0))
-}
-
-pub fn tabs<S>(tabs: &[S], divider: &str) -> Tabs<'static>
-where
-    S: AsRef<str>,
-{
-    let lines: Vec<Line<'static>> = tabs
-        .iter()
-        .map(|s| Line::from(s.as_ref().to_owned()))
-        .collect();
-    Tabs::new(lines)
-        .highlight_style(Style::new().fg(accent_color()).bold())
-        .divider(Span::raw(divider.to_owned()).dark_gray())
 }

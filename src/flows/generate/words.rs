@@ -1,14 +1,12 @@
 use crate::{
-    app::{App, Flow, popup},
+    app::{App, Flow},
     flows::generate::{GenerateScreen, state::GenerateState},
-    interface::{components, patterns},
+    interface::{components, patterns, popups},
     prelude::*,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame.area());
-
-    components::render_navigation(&app.generate.navigation, ">", 1, layout.navigation, frame);
+    let layout = patterns::layout(frame);
 
     let list = patterns::list(
         GenerateState::words()
@@ -27,7 +25,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(patterns::titled_block("Mnemonic Words").padding(patterns::content_padding())),
+        list.block(patterns::titled_block("Mnemonic Words")),
         layout.content,
         &mut app.generate.words_list,
     );
@@ -51,7 +49,7 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         KeyCode::Enter => app.generate.screen = GenerateScreen::Language,
 
         KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
-        KeyCode::Char('q') => app.popup = popup::quit(),
+        KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}
     }

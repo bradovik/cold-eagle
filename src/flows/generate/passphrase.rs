@@ -1,23 +1,21 @@
 use crate::{
     app::{
         App,
-        popup::{self, Popup, PopupKind},
+        popup::{Popup, PopupKind},
     },
     flows::generate::{self, GenerateScreen, state::Focus},
     helpers,
     interface::{
         components,
         lines::{self, Status},
-        patterns,
+        patterns, popups,
     },
     prelude::*,
     wallet::Wallet,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame.area());
-
-    components::render_navigation(&app.generate.navigation, ">", 3, layout.navigation, frame);
+    let layout = patterns::layout(frame);
 
     let notes = Text::from(vec![
         lines::status(
@@ -56,7 +54,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         "No passphrase - leave blank if you don't want a passphrase",
         &mut app.generate.passphrase,
         app.generate.editing_passphrase,
-        patterns::titled_block("BIP39 Passphrase (optional)").padding(patterns::content_padding()),
+        patterns::titled_block("BIP39 Passphrase (optional)"),
         input_area,
         frame,
     );
@@ -143,7 +141,7 @@ pub fn key(key: KeyEvent, app: &mut App) {
             }
 
             KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Language,
-            KeyCode::Char('q') => app.popup = popup::quit(),
+            KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}
         }

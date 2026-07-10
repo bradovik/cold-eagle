@@ -1,7 +1,9 @@
+use crate::app::buttons::ButtonsState;
 use crate::app::scroll::ScrollState;
+use crate::interface::{buttons, popups};
 use crate::prelude::*;
 use crate::{
-    app::{App, Flow, popup},
+    app::{App, Flow},
     interface::{
         components,
         lines::{self, Status},
@@ -10,11 +12,16 @@ use crate::{
 };
 
 pub struct HomeState {
+    pub buttons: ButtonsState,
     pub scroll: ScrollState,
 }
 impl HomeState {
     pub fn new() -> Self {
         Self {
+            buttons: ButtonsState {
+                list: vec!["Generate", "Import", "Settings"],
+                focus: 0,
+            },
             scroll: ScrollState {
                 offset: 0,
                 max_offset: 0,
@@ -24,9 +31,11 @@ impl HomeState {
 }
 
 pub fn render(frame: &mut Frame, app: &mut App) {
-    let layout = patterns::layout(frame.area());
+    let layout = patterns::layout(frame);
 
-    components::render_navigation(&["Home"], ">", 0, layout.navigation, frame);
+    let [content_area, buttons_area] = Layout::default()
+        .constraints([Constraint::Fill(1), Constraint::Length(3)])
+        .areas(layout.content);
 
     let content = Text::from(vec![
         Line::raw(r#"    ____     _____"#)
@@ -104,19 +113,19 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_scrollable_text(
         &content,
         &mut app.home.scroll,
-        patterns::titled_block("Content").padding(patterns::content_padding()),
-        layout.content,
+        patterns::titled_block("Content"),
+        content_area,
         frame,
     );
 
+    buttons::render(&app.home.buttons, true, buttons_area, frame);
+
     components::render_instructions(
-        &[["g", "Generate"], ["i", "Import"], ["q", "Quit"]],
+        &[["←/→", "Navigate"], ["Enter", "Select"], ["q", "Quit"]],
         layout.instructions,
         frame,
     );
 }
-
-/* { Events } */
 
 pub fn key(app: &mut App, key: KeyEvent) {
     match key.code {
@@ -132,14 +141,15 @@ pub fn key(app: &mut App, key: KeyEvent) {
             app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
         }
 
-        KeyCode::Char(c) => match c.to_ascii_lowercase() {
-            'g' => app.current_flow = Flow::Generate,
-            'i' => app.current_flow = Flow::Import,
-
-            'q' => app.popup = popup::quit(),
-
+        KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => app.home.buttons.next(),
+        KeyCode::Left | KeyCode::Char('h') => app.home.buttons.previous(),
+        KeyCode::Enter => match app.home.buttons.focus {
+            0 => app.current_flow = Flow::Generate,
+            1 => app.current_flow = Flow::Import,
             _ => {}
         },
+
+        KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}
     }

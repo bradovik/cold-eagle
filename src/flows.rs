@@ -4,7 +4,7 @@ pub mod import;
 
 use crate::{
     app::{App, Flow},
-    interface::components,
+    interface::popups,
     prelude::*,
 };
 
@@ -18,7 +18,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     }
 
     if let Some(popup) = &app.popup {
-        components::render_popup(frame, popup);
+        popups::render(frame, popup);
     }
 }
 

@@ -1,19 +1,17 @@
 use crate::{
-    app::{App, Flow, popup},
+    app::{App, Flow},
     flows::import::ImportScreen,
     helpers,
     interface::{
         components,
         lines::{self, Status},
-        patterns,
+        patterns, popups,
     },
     prelude::*,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame.area());
-
-    components::render_navigation(&app.import.navigation, ">", 4, layout.navigation, frame);
+    let layout = patterns::layout(frame);
 
     let notes = Text::from(vec![
         lines::status(
@@ -52,8 +50,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         "stay thought control melt...",
         &mut app.import.secret,
         app.import.secret_focused,
-        patterns::titled_block("Secret - Mnemonic / Xpriv / Xpub...")
-            .padding(patterns::content_padding()),
+        patterns::titled_block("Secret - Mnemonic / Xpriv / Xpub..."),
         input_area,
         frame,
     );
@@ -122,7 +119,7 @@ pub fn key(key: KeyEvent, app: &mut App) {
             KeyCode::Enter => app.import.screen = ImportScreen::Passphrase,
 
             KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
-            KeyCode::Char('q') => app.popup = popup::quit(),
+            KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}
         }

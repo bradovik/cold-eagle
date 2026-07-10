@@ -1,6 +1,6 @@
 use crate::{
-    app::scroll::ScrollState,
-    flows::generate::{self, GenerateScreen},
+    app::{buttons::ButtonsState, scroll::ScrollState},
+    flows::generate::{self, GenerateScreen, result},
     interface::patterns,
     prelude::*,
     wallet::{Derivation, Wallet},
@@ -11,7 +11,7 @@ pub const ADDRESSES_PER_PAGE: usize = 25;
 #[derive(PartialEq)]
 pub enum Focus {
     Derivation,
-    Page,
+    Screen,
 }
 
 pub struct GenerateState {
@@ -25,7 +25,10 @@ pub struct GenerateState {
     pub result_screen: generate::result::Screen,
     pub focus: Option<Focus>,
     pub secrets: generate::result::secrets::State,
-    pub derivation: Derivation,
+
+    pub derivation_buttons: ButtonsState,
+    pub screens_buttons: ButtonsState,
+
     pub addresses_list: ListState,
     pub addresses_page: u32,
     pub show_details: bool,
@@ -48,7 +51,14 @@ impl GenerateState {
                 focused: generate::result::secrets::Focused::Mnemonic,
                 showing_qr_code: false,
             },
-            derivation: Derivation::BIP84,
+            derivation_buttons: ButtonsState {
+                list: Derivation::ALL.iter().map(|d| d.as_string()).collect(),
+                focus: 0,
+            },
+            screens_buttons: ButtonsState {
+                list: result::Screen::ALL.iter().map(|d| d.as_string()).collect(),
+                focus: 0,
+            },
             addresses_list: patterns::list_state(),
             addresses_page: 0,
             show_details: false,

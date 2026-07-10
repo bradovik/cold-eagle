@@ -1,8 +1,5 @@
 use crate::{
-    app::{
-        popup::{Popup, PopupKind},
-        scroll::ScrollState,
-    },
+    app::scroll::ScrollState,
     interface::{lines, patterns},
     prelude::*,
 };
@@ -29,46 +26,37 @@ pub fn render_text(
     );
 }
 
-pub fn render_navigation(
-    tabs: &[&str],
-    divider: &str,
-    selected: usize,
-    area: Rect,
-    frame: &mut Frame,
-) {
-    let tabs_selected = patterns::tabs(tabs, divider).select(selected);
-    let block = patterns::titled_block("Navigation").title(
-        Line::from(format!(
-            " {} v{} ",
-            env!("CARGO_PKG_NAME"),
-            env!("CARGO_PKG_VERSION")
-        ))
-        .bold()
-        .right_aligned(),
-    );
-    frame.render_widget(tabs_selected.block(block), area);
-}
-
 pub struct Instruction {
     pub key: &'static str,
     pub description: &'static str,
 }
 pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut Frame) {
-    let block = patterns::titled_block("Instructions");
-    let inner_area = block.inner(area);
-    frame.render_widget(block, area);
-
     let mut spans = Vec::new();
     for (index, i) in instructions.iter().enumerate() {
         if index > 0 {
-            spans.push(Span::raw(format!(" {} ", ratatui::symbols::DOT)).dark_gray());
+            spans.push(Span::raw(" | ").dark_gray());
         }
         spans.push(Span::raw(i[0]).bold().fg(patterns::accent_color()));
         spans.push(Span::raw(" "));
         spans.push(Span::raw(i[1]));
     }
 
-    frame.render_widget(Paragraph::new(Line::from(spans)), inner_area);
+    frame.render_widget(
+        Paragraph::new(
+            format!(
+                " {} v{} ",
+                env!("CARGO_PKG_NAME"),
+                env!("CARGO_PKG_VERSION")
+            )
+            .bold(),
+        )
+        .right_aligned(),
+        area,
+    );
+    frame.render_widget(
+        Paragraph::new(Line::from(spans).style(Style::reset())).left_aligned(),
+        area,
+    );
 }
 
 pub fn render_scrollable_text(
@@ -84,8 +72,6 @@ pub fn render_scrollable_text(
         .map(|raw_text: &Line<'_>| lines::truncate(&raw_text, inner.width))
         .collect();
 
-    let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight);
-
     let max_scroll = formated_content.len().saturating_sub(inner.height as usize);
     scroll.max_offset = max_scroll as u16;
 
@@ -95,6 +81,14 @@ pub fn render_scrollable_text(
             .block(block.clone()),
         area,
     );
+
+    let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+        .thumb_symbol("█")
+        .track_symbol(Some("░"))
+        .thumb_style(Style::default().fg(patterns::accent_color()))
+        .track_style(Style::default().fg(Color::DarkGray))
+        .begin_symbol(Some("▴"))
+        .end_symbol(Some("▾"));
 
     let mut scrollbar_state = ScrollbarState::default()
         .content_length(formated_content.len().saturating_sub(inner.height as usize))
@@ -182,96 +176,4 @@ pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame
     let widget = tui_qrcode::QrCodeWidget::new(qr_code).quiet_zone(tui_qrcode::QuietZone::Disabled);
 
     frame.render_widget(widget, inner);
-}
-
-pub fn centered_rect(width: u16, height: u16, r: Rect) -> Rect {
-    let popup_layout = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Fill(1),
-            Constraint::Length(height),
-            Constraint::Fill(1),
-        ])
-        .split(r);
-
-    Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Fill(1),
-            Constraint::Length(width),
-            Constraint::Fill(1),
-        ])
-        .split(popup_layout[1])[1]
-}
-
-pub fn render_popup(frame: &mut Frame, popup: &Popup) {
-    let dim_overlay = Block::new().style(Style::new().add_modifier(Modifier::DIM));
-    frame.render_widget(dim_overlay, frame.area());
-
-    let title;
-    let mut style = Style::new();
-    match popup.kind {
-        PopupKind::Info => {
-            title = "Info";
-            style = style.white();
-        }
-        PopupKind::Success => {
-            title = "Success";
-            style = style.green();
-        }
-        PopupKind::Warning => {
-            title = "Warning";
-            style = style.yellow();
-        }
-        PopupKind::Error => {
-            title = "Error";
-            style = style.red();
-        }
-    };
-
-    let mut content = Text::from(vec![
-        Line::from(popup.message.to_string()).style(style).bold(),
-        Line::raw(""),
-        Line::from(vec![
-            Span::from("Press"),
-            Span::from(" any key ").bold(),
-            Span::from("to close"),
-        ])
-        .italic(),
-    ]);
-
-    if popup.action.is_some() {
-        content.push_line(
-            Line::from(vec![
-                Span::from("Press"),
-                Span::from(" Enter ").bold(),
-                Span::from("to confirm"),
-            ])
-            .italic(),
-        );
-    };
-
-    let area = centered_rect(
-        content
-            .lines
-            .iter()
-            .map(|l| l.to_string().chars().count())
-            .max()
-            .unwrap() as u16
-            + 6,
-        (content.height() + 4) as u16,
-        frame.area(),
-    );
-    let block = patterns::titled_block(title)
-        .padding(patterns::content_padding())
-        .border_style(style);
-    let inner_block = block.inner(area);
-
-    content = content
-        .iter()
-        .map(|l| lines::truncate(&l, inner_block.width))
-        .collect();
-
-    frame.render_widget(Clear, area);
-    frame.render_widget(Paragraph::new(content).block(block), area);
 }

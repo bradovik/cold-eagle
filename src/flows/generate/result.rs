@@ -2,11 +2,10 @@ pub mod addresses;
 pub mod secrets;
 
 use crate::{
-    app::{App, AppAction, popup},
+    app::{App, AppAction},
     flows::generate::state::Focus,
-    interface::{components, patterns},
+    interface::{buttons, components, patterns, popups},
     prelude::*,
-    wallet::Derivation,
 };
 
 #[derive(Copy, Clone, PartialEq)]
@@ -15,7 +14,7 @@ pub enum Screen {
     Addresses,
 }
 impl Screen {
-    const ALL: &'static [Screen] = &[Self::Secrets, Self::Addresses];
+    pub const ALL: &'static [Screen] = &[Self::Secrets, Self::Addresses];
 
     pub fn index(&self) -> usize {
         Self::ALL.iter().position(|e| e == self).unwrap()
@@ -36,29 +35,21 @@ impl Screen {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame.area());
+    let layout = patterns::layout(frame);
 
-    let [derivations_area, pages_area, body_area] = Layout::default()
+    let [screens_area, body_area, derivations_area] = Layout::default()
         .constraints([
             Constraint::Length(3),
-            Constraint::Length(3),
             Constraint::Min(0),
+            Constraint::Length(3),
         ])
         .areas(layout.content);
+    let [screens_area] = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Percentage(50)])
+        .areas(screens_area);
 
-    components::render_navigation(&app.generate.navigation, ">", 4, layout.navigation, frame);
-
-    let derivations: Vec<&str> = Derivation::ALL.iter().map(|d| d.as_string()).collect();
-    let derivation_tabs = patterns::tabs(&derivations, "|").select(app.generate.derivation.index());
-    let pages: Vec<&str> = Screen::ALL.iter().map(|d| d.as_string()).collect();
-    let page_tabs = patterns::tabs(&pages, "|").select(app.generate.result_screen.index());
-
-    if app.generate.focus == None {
-        match &app.generate.result_screen {
-            Screen::Secrets => secrets::render(body_area, layout, app, frame),
-            Screen::Addresses => addresses::render(body_area, layout, app, frame),
-        }
-    } else {
+    if app.generate.focus != None {
         components::render_instructions(
             &[
                 ["←/→", "Navigate"],
@@ -71,58 +62,66 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         );
     };
 
-    let mut derivation_block = patterns::titled_block("Derivation Path");
-    if app.generate.focus == Some(Focus::Derivation) {
-        derivation_block = derivation_block.border_style(patterns::accent_color());
-    };
-    frame.render_widget(derivation_tabs.block(derivation_block), derivations_area);
+    buttons::render(
+        &app.generate.screens_buttons,
+        app.generate.focus == Some(Focus::Screen),
+        screens_area,
+        frame,
+    );
 
-    let mut pages_block = patterns::titled_block("Pages");
-    if app.generate.focus == Some(Focus::Page) {
-        pages_block = pages_block.border_style(patterns::accent_color());
-    };
-    frame.render_widget(page_tabs.block(pages_block), pages_area);
+    if let Some(screen) = Screen::ALL.get(app.generate.screens_buttons.focus) {
+        match screen {
+            Screen::Secrets => secrets::render(body_area, layout, app, frame),
+            Screen::Addresses => addresses::render(body_area, layout, app, frame),
+        }
+    }
+
+    buttons::render(
+        &app.generate.derivation_buttons,
+        app.generate.focus == Some(Focus::Derivation),
+        derivations_area,
+        frame,
+    );
 }
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match app.generate.focus {
         Some(Focus::Derivation) => match key_code {
-            KeyCode::Right | KeyCode::Char('l') => {
-                app.generate.derivation = app.generate.derivation.next();
+            KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
+                app.generate.derivation_buttons.next()
             }
-            KeyCode::Left | KeyCode::Char('h') => {
-                app.generate.derivation = app.generate.derivation.previous();
-            }
-            KeyCode::Enter => app.generate.focus = Some(Focus::Page),
+            KeyCode::Left | KeyCode::Char('h') => app.generate.derivation_buttons.previous(),
+            KeyCode::Enter => app.generate.focus = Some(Focus::Screen),
 
             KeyCode::Esc | KeyCode::Char('b') => {
-                app.popup = popup::leave_with_warning(AppAction::LeaveGenerateResult)
+                app.popup = popups::leave_with_warning(AppAction::LeaveGenerateResult)
             }
 
-            KeyCode::Char('q') => app.popup = popup::quit(),
+            KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}
         },
 
-        Some(Focus::Page) => match key_code {
-            KeyCode::Right | KeyCode::Char('l') => {
-                app.generate.result_screen = app.generate.result_screen.next()
+        Some(Focus::Screen) => match key_code {
+            KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
+                app.generate.screens_buttons.next()
             }
-            KeyCode::Left | KeyCode::Char('h') => {
-                app.generate.result_screen = app.generate.result_screen.previous()
-            }
+            KeyCode::Left | KeyCode::Char('h') => app.generate.screens_buttons.previous(),
             KeyCode::Enter => app.generate.focus = None,
 
             KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Derivation),
-            KeyCode::Char('q') => app.popup = popup::quit(),
+            KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}
         },
 
-        None => match app.generate.result_screen {
-            Screen::Secrets => secrets::key(key_code, app),
-
-            Screen::Addresses => addresses::key(key_code, app),
-        },
+        None => {
+            if let Some(screen) = Screen::ALL.get(app.generate.screens_buttons.focus) {
+                match screen {
+                    Screen::Secrets => secrets::key(key_code, app),
+                    Screen::Addresses => addresses::key(key_code, app),
+                }
+            }
+        }
     }
 }
