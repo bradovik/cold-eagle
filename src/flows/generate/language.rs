@@ -1,14 +1,14 @@
 use crate::{
     app::App,
     flows::generate::{GenerateScreen, state::GenerateState},
-    interface::{components, patterns, popups},
+    interface::{components, popups, style},
     prelude::*,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
-    let list = patterns::list(
+    let list = style::list(
         GenerateState::languages()
             .iter()
             .map(|l| ListItem::from(GenerateState::language_name(*l)))
@@ -16,7 +16,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(patterns::titled_block("Mnemonic Language")),
+        list.block(style::focused_titled_block("Mnemonic Language", true)),
         layout.content,
         &mut app.generate.languages_list,
     );

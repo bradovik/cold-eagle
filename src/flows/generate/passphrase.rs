@@ -8,14 +8,14 @@ use crate::{
     interface::{
         components,
         lines::{self, Status},
-        patterns, popups,
+        popups, style,
     },
     prelude::*,
     wallet::Wallet,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
     let notes = Text::from(vec![
         lines::status(
@@ -42,19 +42,19 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         ])
         .areas(layout.content);
 
-    components::render_text(
-        &notes,
-        Alignment::Left,
-        patterns::titled_block("Notes"),
+    frame.render_widget(
+        Paragraph::new(notes).block(style::styled_titled_block("Notes", Color::Yellow)),
         notes_area,
-        frame,
     );
 
     components::render_input(
         "No passphrase - leave blank if you don't want a passphrase",
         &mut app.generate.passphrase,
         app.generate.editing_passphrase,
-        patterns::titled_block("BIP39 Passphrase (optional)"),
+        style::focused_titled_block(
+            "BIP39 Passphrase (optional)",
+            app.generate.editing_passphrase,
+        ),
         input_area,
         frame,
     );

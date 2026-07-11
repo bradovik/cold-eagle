@@ -4,7 +4,7 @@ pub mod secrets;
 use crate::{
     app::{App, AppAction},
     flows::generate::state::Focus,
-    interface::{buttons, components, patterns, popups},
+    interface::{buttons, components, popups, style},
     prelude::*,
 };
 
@@ -35,7 +35,7 @@ impl Screen {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
     let [screens_area, body_area, derivations_area] = Layout::default()
         .constraints([

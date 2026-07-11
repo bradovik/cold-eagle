@@ -1,7 +1,6 @@
 use crate::{
     app::{buttons::ButtonsState, scroll::ScrollState},
     flows::generate::{self, GenerateScreen, result},
-    interface::patterns,
     prelude::*,
     wallet::{Derivation, Wallet},
 };
@@ -22,7 +21,6 @@ pub struct GenerateState {
     pub languages_list: ListState,
     pub editing_passphrase: bool,
     pub passphrase: TextArea<'static>,
-    pub result_screen: generate::result::Screen,
     pub focus: Option<Focus>,
     pub secrets: generate::result::secrets::State,
 
@@ -41,11 +39,10 @@ impl GenerateState {
             screen: GenerateScreen::Words,
             navigation: &["Generate", "Words", "Language", "Passphrase", "Generated"],
             wallet: None,
-            words_list: patterns::list_state(),
-            languages_list: patterns::list_state(),
+            words_list: ListState::default().with_selected(Some(0)),
+            languages_list: ListState::default().with_selected(Some(0)),
             passphrase: TextArea::default(),
             editing_passphrase: false,
-            result_screen: generate::result::Screen::Secrets,
             focus: Some(Focus::Derivation),
             secrets: generate::result::secrets::State {
                 focused: generate::result::secrets::Focused::Mnemonic,
@@ -59,7 +56,7 @@ impl GenerateState {
                 list: result::Screen::ALL.iter().map(|d| d.as_string()).collect(),
                 focus: 0,
             },
-            addresses_list: patterns::list_state(),
+            addresses_list: ListState::default().with_selected(Some(0)),
             addresses_page: 0,
             show_details: false,
             details_scroll: ScrollState {

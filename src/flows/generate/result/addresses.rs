@@ -2,9 +2,8 @@ use crate::{
     app::App,
     flows::generate::state::{ADDRESSES_PER_PAGE, Focus},
     interface::{
-        components,
-        patterns::{self, AppLayout},
-        popups,
+        components, popups,
+        style::{self, AppLayout},
     },
     prelude::*,
     wallet::{self},
@@ -12,7 +11,7 @@ use crate::{
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     if let Some(derivation) = wallet::Derivation::ALL.get(app.generate.derivation_buttons.focus) {
-        let block = patterns::block();
+        let block = style::block();
         frame.render_widget(block, area);
 
         let [address_area, details_area] = Layout::default()
@@ -33,7 +32,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 
         let wallet = app.generate.wallet.as_ref().unwrap();
         let page = app.generate.addresses_page;
-        let list = patterns::list(
+        let list = style::list(
             wallet
                 .addresses(
                     derivation,
@@ -59,7 +58,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         );
 
         frame.render_stateful_widget(
-            list.block(patterns::titled_block(format!(
+            list.block(style::titled_block(format!(
                 "Addresses - Page {}",
                 app.generate.addresses_page + 1
             ))),
@@ -68,7 +67,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         );
 
         if app.generate.show_details {
-            frame.render_widget(patterns::titled_block("Details"), details_area);
+            frame.render_widget(style::titled_block("Details"), details_area);
         }
 
         components::render_instructions(

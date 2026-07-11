@@ -1,4 +1,4 @@
-use crate::{interface::patterns, prelude::*};
+use crate::{interface::style, prelude::*};
 use ratatui::symbols;
 use std::borrow::Cow;
 
@@ -65,7 +65,7 @@ pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> 
             Span::raw("[").dark_gray(),
             Span::raw(symbols::DOT).bold(),
             Span::raw("] ").dark_gray(),
-            Span::styled(text, style.fg(patterns::accent_color())),
+            Span::styled(text, style.fg(style::fg())),
             Span::raw(" ☚ ").dark_gray(),
             Span::styled("Selected", style),
         ])
@@ -77,46 +77,4 @@ pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> 
     };
 
     line
-}
-
-pub fn truncate(line: &Line<'_>, max_width: u16) -> Line<'static> {
-    const ELLIPSIS: &str = "…";
-    let ellipsis_width = ELLIPSIS.chars().count() as u16;
-
-    if max_width <= ellipsis_width {
-        return Line::from(ELLIPSIS);
-    }
-
-    let mut spans = Vec::with_capacity(line.spans.len());
-    let mut remaining_width = max_width;
-    let mut truncated_at_end = false;
-
-    for span in &line.spans {
-        let content = span.content.as_ref();
-        let content_width = content.chars().count() as u16;
-
-        if content_width <= remaining_width {
-            spans.push(Span::styled(content.to_owned(), span.style));
-            remaining_width -= content_width;
-            continue;
-        }
-
-        truncated_at_end = true;
-        let budget = remaining_width.saturating_sub(ellipsis_width) as usize;
-        if budget > 0 {
-            let cut: String = content.chars().take(budget).collect();
-            spans.push(Span::styled(cut, span.style));
-        }
-        break;
-    }
-
-    if truncated_at_end {
-        spans.push(Span::raw(ELLIPSIS));
-    }
-
-    Line {
-        spans,
-        style: line.style,
-        alignment: line.alignment,
-    }
 }

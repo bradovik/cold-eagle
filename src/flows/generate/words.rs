@@ -1,14 +1,14 @@
 use crate::{
     app::{App, Flow},
     flows::generate::{GenerateScreen, state::GenerateState},
-    interface::{components, patterns, popups},
+    interface::{components, popups, style},
     prelude::*,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
-    let list = patterns::list(
+    let list = style::list(
         GenerateState::words()
             .iter()
             .enumerate()
@@ -25,7 +25,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(patterns::titled_block("Mnemonic Words")),
+        list.block(style::focused_titled_block("Mnemonic Words", true)),
         layout.content,
         &mut app.generate.words_list,
     );

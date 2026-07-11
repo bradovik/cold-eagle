@@ -1,30 +1,5 @@
-use crate::{
-    app::scroll::ScrollState,
-    interface::{lines, patterns},
-    prelude::*,
-};
+use crate::{app::scroll::ScrollState, interface::style, prelude::*};
 use ratatui_textarea::TextArea;
-
-pub fn render_text(
-    text: &Text<'_>,
-    alignment: Alignment,
-    block: Block,
-    area: Rect,
-    frame: &mut Frame,
-) {
-    let inner = block.inner(area);
-    let formated_content: Vec<Line<'_>> = text
-        .iter()
-        .map(|raw_text: &Line<'_>| lines::truncate(&raw_text, inner.width))
-        .collect();
-
-    frame.render_widget(
-        Paragraph::new(&*formated_content)
-            .alignment(alignment)
-            .block(block.clone()),
-        area,
-    );
-}
 
 pub struct Instruction {
     pub key: &'static str,
@@ -36,25 +11,22 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
         if index > 0 {
             spans.push(Span::raw(" | ").dark_gray());
         }
-        spans.push(Span::raw(i[0]).bold().fg(patterns::accent_color()));
+        spans.push(Span::raw(i[0]).bold().fg(style::fg()));
         spans.push(Span::raw(" "));
         spans.push(Span::raw(i[1]));
     }
 
     frame.render_widget(
         Paragraph::new(
-            format!(
-                " {} v{} ",
-                env!("CARGO_PKG_NAME"),
-                env!("CARGO_PKG_VERSION")
-            )
-            .bold(),
+            format!("{} v{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+                .reset()
+                .dark_gray(),
         )
         .right_aligned(),
         area,
     );
     frame.render_widget(
-        Paragraph::new(Line::from(spans).style(Style::reset())).left_aligned(),
+        Paragraph::new(Line::from(spans).reset_style()).left_aligned(),
         area,
     );
 }
@@ -67,34 +39,22 @@ pub fn render_scrollable_text(
     frame: &mut Frame,
 ) {
     let inner = block.inner(area);
-    let formated_content: Vec<Line<'_>> = text
-        .iter()
-        .map(|raw_text: &Line<'_>| lines::truncate(&raw_text, inner.width))
-        .collect();
 
-    let max_scroll = formated_content.len().saturating_sub(inner.height as usize);
+    let max_scroll = text.lines.len().saturating_sub(inner.height as usize);
     scroll.max_offset = max_scroll as u16;
 
     frame.render_widget(
-        Paragraph::new(&*formated_content)
+        Paragraph::new(text.to_owned())
             .scroll((scroll.offset, 0))
             .block(block.clone()),
         area,
     );
 
-    let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
-        .thumb_symbol("█")
-        .track_symbol(Some("░"))
-        .thumb_style(Style::default().fg(patterns::accent_color()))
-        .track_style(Style::default().fg(Color::DarkGray))
-        .begin_symbol(Some("▴"))
-        .end_symbol(Some("▾"));
-
     let mut scrollbar_state = ScrollbarState::default()
-        .content_length(formated_content.len().saturating_sub(inner.height as usize))
+        .content_length(max_scroll)
         .position(scroll.offset as usize);
 
-    frame.render_stateful_widget(scrollbar, area, &mut scrollbar_state);
+    frame.render_stateful_widget(style::scrollbar(), area, &mut scrollbar_state);
 }
 
 pub fn render_input<'a>(
@@ -105,19 +65,14 @@ pub fn render_input<'a>(
     area: Rect,
     frame: &mut Frame,
 ) {
-    let block = if focused {
-        text_area.set_cursor_style(
-            Style::default()
-                .bg(patterns::accent_color())
-                .add_modifier(Modifier::RAPID_BLINK),
-        );
-        block.border_style(patterns::accent_color())
+    let cursor_style = if focused {
+        Style::default().reversed()
     } else {
-        text_area.set_cursor_style(Style::default());
-        block
+        Style::default()
     };
-    text_area.set_placeholder_text(placeholder);
 
+    text_area.set_cursor_style(cursor_style);
+    text_area.set_placeholder_text(placeholder);
     text_area.set_cursor_line_style(Style::default());
     text_area.set_selection_style(Style::default().on_dark_gray());
     text_area.set_wrap_mode(ratatui_textarea::WrapMode::Word);
@@ -127,9 +82,9 @@ pub fn render_input<'a>(
 }
 
 pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
-    let block = patterns::titled_block(title)
+    let block = style::titled_block(title)
         .padding(Padding::new(1, 1, 1, 0))
-        .border_style(patterns::accent_color());
+        .border_style(style::fg());
 
     if content.as_ref().is_empty() {
         let block_area = Rect {

@@ -1,15 +1,15 @@
 use crate::app::buttons::ButtonsState;
 use crate::app::scroll::ScrollState;
 use crate::interface::{buttons, popups};
-use crate::prelude::*;
 use crate::{
     app::{App, Flow},
     interface::{
         components,
         lines::{self, Status},
-        patterns,
+        style,
     },
 };
+use crate::{helpers, prelude::*};
 
 pub struct HomeState {
     pub buttons: ButtonsState,
@@ -19,7 +19,7 @@ impl HomeState {
     pub fn new() -> Self {
         Self {
             buttons: ButtonsState {
-                list: vec!["Generate", "Import", "Settings"],
+                list: vec!["♣  Generate", "🗝  Import", "⚒  Settings"],
                 focus: 0,
             },
             scroll: ScrollState {
@@ -31,49 +31,34 @@ impl HomeState {
 }
 
 pub fn render(frame: &mut Frame, app: &mut App) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
     let [content_area, buttons_area] = Layout::default()
         .constraints([Constraint::Fill(1), Constraint::Length(3)])
         .areas(layout.content);
 
+    let logo_fg = Color::Yellow;
     let content = Text::from(vec![
-        Line::raw(r#"    ____     _____"#)
-            .fg(patterns::accent_color())
-            .bold(),
-        Line::raw(r#"   /  \  _.-'_.-' "#)
-            .fg(patterns::accent_color())
-            .bold(),
-        Line::raw(r#"   \  _\/   _/    "#)
-            .fg(patterns::accent_color())
-            .bold(),
-        Line::raw(r#" ___)/   __<      "#)
-            .fg(patterns::accent_color())
-            .bold(),
+        Line::raw(r#"    ____     _____"#).fg(logo_fg).bold(),
+        Line::raw(r#"   /  \  _.-'_.-' "#).fg(logo_fg).bold(),
+        Line::raw(r#"   \  _\/   _/    "#).fg(logo_fg).bold(),
+        Line::raw(r#" ___)/   __<      "#).fg(logo_fg).bold(),
         Line::from(vec![
-            Span::raw(r#"<'-;:\_  _\   "#)
-                .fg(patterns::accent_color())
-                .bold(),
+            Span::raw(r#"<'-;:\_  _\   "#).fg(logo_fg).bold(),
             Span::raw("Welcome to:"),
         ]),
         Line::from(vec![
-            Span::raw(r#"    '; \_\    "#)
-                .fg(patterns::accent_color())
-                .bold(),
+            Span::raw(r#"    '; \_\    "#).fg(logo_fg).bold(),
             Span::raw(format!(
                 " {} v{} ",
                 env!("CARGO_PKG_NAME"),
                 env!("CARGO_PKG_VERSION")
             ))
-            .style(patterns::bg_style()),
+            .reversed(),
         ])
         .bold(),
-        Line::raw(r#"      >/-,\       "#)
-            .fg(patterns::accent_color())
-            .bold(),
-        Line::raw(r#"    ""`  |_\      "#)
-            .fg(patterns::accent_color())
-            .bold(),
+        Line::raw(r#"      >/-,\       "#).fg(logo_fg).bold(),
+        Line::raw(r#"    ""`  |_\      "#).fg(logo_fg).bold(),
         Line::raw(""),
         lines::status(
             Status::Info(Color::default()),
@@ -113,7 +98,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_scrollable_text(
         &content,
         &mut app.home.scroll,
-        patterns::titled_block("Content"),
+        style::focused_titled_block("Content", true),
         content_area,
         frame,
     );
@@ -128,7 +113,9 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 }
 
 pub fn key(app: &mut App, key: KeyEvent) {
-    match key.code {
+    let key_code = helpers::normalize(key.code);
+
+    match key_code {
         KeyCode::Down | KeyCode::Char('j') => {
             app.home.scroll.offset = app
                 .home

@@ -1,4 +1,4 @@
-use crate::{flows::import::ImportScreen, interface::patterns, prelude::*, wallet::Wallet};
+use crate::{flows::import::ImportScreen, prelude::*, wallet::Wallet};
 
 pub struct ImportState {
     pub screen: ImportScreen,
@@ -19,7 +19,7 @@ impl ImportState {
             navigation: &["Import", "Passphrase"],
             secret_focused: false,
             secret: TextArea::default(),
-            entropy: patterns::list_state(),
+            entropy: ListState::default().with_selected(Some(0)),
             passphrase: TextArea::default(),
             editing_passphrase: false,
             wallet: None,

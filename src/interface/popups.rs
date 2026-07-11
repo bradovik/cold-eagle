@@ -3,7 +3,7 @@ use crate::{
         AppAction,
         popup::{Popup, PopupKind},
     },
-    interface::patterns,
+    interface::style,
     prelude::*,
 };
 
@@ -70,7 +70,7 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
     let height = content.height() as u16 + 2;
 
     let area = centered_rect(width, height, frame.area());
-    let block = patterns::titled_block(title).border_style(style);
+    let block = style::titled_block(title).border_style(style);
 
     frame.render_widget(Clear, area);
     frame.render_widget(Paragraph::new(content).block(block), area);

@@ -2,9 +2,8 @@ use crate::{
     app::App,
     flows::generate::state::Focus,
     interface::{
-        components, lines,
-        patterns::{self, AppLayout},
-        popups,
+        components, lines, popups,
+        style::{self, AppLayout},
     },
     prelude::*,
     wallet::Derivation,
@@ -56,7 +55,7 @@ pub struct State {
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     if let Some(derivation) = Derivation::ALL.get(app.generate.derivation_buttons.focus) {
-        let block = patterns::block();
+        let block = style::block();
         let inner = block.inner(area);
 
         let wallet = &app.generate.wallet.as_ref().unwrap();

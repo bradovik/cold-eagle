@@ -5,13 +5,13 @@ use crate::{
     interface::{
         components,
         lines::{self, Status},
-        patterns, popups,
+        popups, style,
     },
     prelude::*,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = patterns::layout(frame);
+    let layout = style::layout(frame);
 
     let notes = Text::from(vec![
         lines::status(
@@ -38,19 +38,13 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         ])
         .areas(layout.content);
 
-    components::render_text(
-        &notes,
-        Alignment::Left,
-        patterns::block(),
-        notes_area,
-        frame,
-    );
+    frame.render_widget(Paragraph::new(notes).block(style::block()), notes_area);
 
     components::render_input(
         "stay thought control melt...",
         &mut app.import.secret,
         app.import.secret_focused,
-        patterns::titled_block("Secret - Mnemonic / Xpriv / Xpub..."),
+        style::titled_block("Secret - Mnemonic / Xpriv / Xpub..."),
         input_area,
         frame,
     );

@@ -34,8 +34,10 @@ pub fn key(app: &mut App, key: KeyEvent) {
 }
 
 pub fn mouse(app: &mut App, mouse: MouseEvent) {
-    match &app.generate.result_screen {
-        result::Screen::Secrets => result::secrets::mouse(mouse.kind, app),
-        result::Screen::Addresses => result::addresses::mouse(mouse.kind, app),
+    if let Some(screen) = result::Screen::ALL.get(app.generate.screens_buttons.focus) {
+        match screen {
+            result::Screen::Secrets => result::secrets::mouse(mouse.kind, app),
+            result::Screen::Addresses => result::addresses::mouse(mouse.kind, app),
+        }
     }
 }
