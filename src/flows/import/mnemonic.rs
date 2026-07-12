@@ -38,13 +38,16 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         ])
         .areas(layout.content);
 
-    frame.render_widget(Paragraph::new(notes).block(style::block()), notes_area);
+    frame.render_widget(
+        Paragraph::new(notes).block(style::block(Color::DarkGray)),
+        notes_area,
+    );
 
     components::render_input(
         "stay thought control melt...",
         &mut app.import.secret,
         app.import.secret_focused,
-        style::titled_block("Secret - Mnemonic / Xpriv / Xpub..."),
+        style::titled_block("Secret - Mnemonic / Xpriv / Xpub...", style::color()),
         input_area,
         frame,
     );

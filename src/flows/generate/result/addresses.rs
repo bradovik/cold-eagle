@@ -6,12 +6,12 @@ use crate::{
         style::{self, AppLayout},
     },
     prelude::*,
-    wallet::{self},
+    wallet,
 };
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     if let Some(derivation) = wallet::Derivation::ALL.get(app.generate.derivation_buttons.focus) {
-        let block = style::block();
+        let block = style::focused_block(app.generate.focus == None, style::color());
         frame.render_widget(block, area);
 
         let [address_area, details_area] = Layout::default()
@@ -30,44 +30,70 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             ])
             .areas(area);
 
-        let wallet = app.generate.wallet.as_ref().unwrap();
         let page = app.generate.addresses_page;
-        let list = style::list(
-            wallet
-                .addresses(
-                    derivation,
-                    0 + (page * ADDRESSES_PER_PAGE as u32),
-                    ADDRESSES_PER_PAGE,
-                )
-                .iter()
-                .map(|addr| {
-                    let address = addr.address.to_string();
-                    let parts = &address.split_at(&address.len() - 4);
-                    let start_str = parts.0.to_string();
-                    let end_str = parts.1.to_string();
-                    ListItem::new(Line::from(vec![
-                        Span::raw(format!(
-                            "{:<20}",
-                            format!("m/{}", derivation.path(addr.index))
-                        )),
-                        Span::from(start_str),
-                        Span::from(end_str).bold(),
-                    ]))
-                })
-                .collect(),
+
+        let wallet = app.generate.wallet.as_ref().unwrap();
+        let addresses = wallet.addresses(
+            derivation,
+            0 + (page * ADDRESSES_PER_PAGE as u32),
+            ADDRESSES_PER_PAGE,
         );
 
+        let derivation_width = addresses
+            .iter()
+            .map(|addr| format!("m/{}", derivation.path(addr.index)).chars().count())
+            .max()
+            .unwrap_or(0) as u16;
+        let address_width = addresses
+            .iter()
+            .map(|addr| addr.address.to_string().chars().count())
+            .max()
+            .unwrap_or(0) as u16;
+
+        let header = Row::new(["Derivation", "Address", "Public Key", "Private Key"])
+            .style(Style::new().dark_gray());
+
+        let rows: Vec<Row<'_>> = addresses
+            .iter()
+            .map(|addr| {
+                let address = addr.address.to_string();
+                let parts = &address.split_at(&address.len() - 4);
+                Row::new([
+                    Line::from(format!("m/{}", derivation.path(addr.index))).magenta(),
+                    Line::from(vec![
+                        Span::from(parts.0.to_string()),
+                        Span::from(parts.1.to_string()).bold(),
+                    ]),
+                    Line::from(addr.public_key.to_string()).green(),
+                    Line::from(addr.private_key.to_string()).yellow(),
+                ])
+            })
+            .collect();
+
+        let table = Table::new(
+            rows,
+            [
+                Constraint::Length(derivation_width),
+                Constraint::Length(address_width),
+                Constraint::Fill(1),
+                Constraint::Fill(1),
+            ],
+        )
+        .header(header)
+        .row_highlight_style(Style::default().fg(style::list_color()).reversed().bold());
+
         frame.render_stateful_widget(
-            list.block(style::titled_block(format!(
-                "Addresses - Page {}",
-                app.generate.addresses_page + 1
-            ))),
+            table.block(style::focused_titled_block(
+                format!("Addresses - Page {}", app.generate.addresses_page + 1),
+                app.generate.focus == None && !app.generate.show_details,
+                style::color(),
+            )),
             address_area,
-            &mut app.generate.addresses_list,
+            &mut app.generate.addresses_table,
         );
 
         if app.generate.show_details {
-            frame.render_widget(style::titled_block("Details"), details_area);
+            frame.render_widget(style::titled_block("Details", style::color()), details_area);
         }
 
         components::render_instructions(
@@ -88,8 +114,8 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 pub fn key(key_code: KeyCode, app: &mut App) {
     if let Some(derivation) = wallet::Derivation::ALL.get(app.generate.derivation_buttons.focus) {
         match key_code {
-            KeyCode::Down | KeyCode::Char('j') => app.generate.addresses_list.select_next(),
-            KeyCode::Up | KeyCode::Char('k') => app.generate.addresses_list.select_previous(),
+            KeyCode::Down | KeyCode::Char('j') => app.generate.addresses_table.select_next(),
+            KeyCode::Up | KeyCode::Char('k') => app.generate.addresses_table.select_previous(),
             KeyCode::Enter => app.generate.show_details = !app.generate.show_details,
 
             KeyCode::Right | KeyCode::Char('l') => app.generate.addresses_page += 1,
@@ -98,7 +124,7 @@ pub fn key(key_code: KeyCode, app: &mut App) {
             }
 
             KeyCode::Char('c') => {
-                if let Some(index) = app.generate.addresses_list.selected() {
+                if let Some(index) = app.generate.addresses_table.selected() {
                     if let Some(addr) = app
                         .generate
                         .wallet

@@ -1,5 +1,13 @@
+use ratatui::style::Color;
+
+pub struct Button {
+    pub icon: Option<&'static str>,
+    pub text: &'static str,
+    pub color: Color,
+}
+
 pub struct ButtonsState {
-    pub list: Vec<&'static str>,
+    pub list: Vec<Button>,
     pub focus: usize,
 }
 impl ButtonsState {

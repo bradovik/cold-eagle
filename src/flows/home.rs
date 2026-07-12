@@ -1,4 +1,4 @@
-use crate::app::buttons::ButtonsState;
+use crate::app::buttons::{Button, ButtonsState};
 use crate::app::scroll::ScrollState;
 use crate::interface::{buttons, popups};
 use crate::{
@@ -19,7 +19,23 @@ impl HomeState {
     pub fn new() -> Self {
         Self {
             buttons: ButtonsState {
-                list: vec!["♣  Generate", "🗝  Import", "⚒  Settings"],
+                list: vec![
+                    Button {
+                        icon: Some("⚒"),
+                        text: "Generate",
+                        color: style::color(),
+                    },
+                    Button {
+                        icon: Some("🗝"),
+                        text: "Import",
+                        color: style::color(),
+                    },
+                    Button {
+                        icon: Some("⚙"),
+                        text: "Settings",
+                        color: style::color(),
+                    },
+                ],
                 focus: 0,
             },
             scroll: ScrollState {
@@ -98,7 +114,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_scrollable_text(
         &content,
         &mut app.home.scroll,
-        style::focused_titled_block("Content", true),
+        style::titled_block("Content", style::color()),
         content_area,
         frame,
     );

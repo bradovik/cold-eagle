@@ -1,6 +1,10 @@
 use crate::{
-    app::{buttons::ButtonsState, scroll::ScrollState},
+    app::{
+        buttons::{Button, ButtonsState},
+        scroll::ScrollState,
+    },
     flows::generate::{self, GenerateScreen, result},
+    interface::style,
     prelude::*,
     wallet::{Derivation, Wallet},
 };
@@ -27,7 +31,7 @@ pub struct GenerateState {
     pub derivation_buttons: ButtonsState,
     pub screens_buttons: ButtonsState,
 
-    pub addresses_list: ListState,
+    pub addresses_table: TableState,
     pub addresses_page: u32,
     pub show_details: bool,
     pub details_scroll: ScrollState,
@@ -49,14 +53,28 @@ impl GenerateState {
                 showing_qr_code: false,
             },
             derivation_buttons: ButtonsState {
-                list: Derivation::ALL.iter().map(|d| d.as_string()).collect(),
+                list: Derivation::ALL
+                    .iter()
+                    .map(|d| Button {
+                        icon: None,
+                        text: d.as_string(),
+                        color: Color::Yellow,
+                    })
+                    .collect(),
                 focus: 0,
             },
             screens_buttons: ButtonsState {
-                list: result::Screen::ALL.iter().map(|d| d.as_string()).collect(),
+                list: result::Screen::ALL
+                    .iter()
+                    .map(|d| Button {
+                        icon: None,
+                        text: d.as_string(),
+                        color: style::color(),
+                    })
+                    .collect(),
                 focus: 0,
             },
-            addresses_list: ListState::default().with_selected(Some(0)),
+            addresses_table: TableState::default().with_selected(Some(0)),
             addresses_page: 0,
             show_details: false,
             details_scroll: ScrollState {

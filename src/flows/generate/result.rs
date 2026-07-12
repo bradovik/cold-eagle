@@ -37,17 +37,13 @@ impl Screen {
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
-    let [screens_area, body_area, derivations_area] = Layout::default()
+    let [body_area, derivations_area, screens_area] = Layout::default()
         .constraints([
-            Constraint::Length(3),
             Constraint::Min(0),
+            Constraint::Length(3),
             Constraint::Length(3),
         ])
         .areas(layout.content);
-    let [screens_area] = Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([Constraint::Percentage(50)])
-        .areas(screens_area);
 
     if app.generate.focus != None {
         components::render_instructions(
@@ -63,6 +59,12 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     };
 
     buttons::render(
+        &app.generate.derivation_buttons,
+        app.generate.focus == Some(Focus::Derivation),
+        derivations_area,
+        frame,
+    );
+    buttons::render(
         &app.generate.screens_buttons,
         app.generate.focus == Some(Focus::Screen),
         screens_area,
@@ -75,13 +77,6 @@ pub fn render(app: &mut App, frame: &mut Frame) {
             Screen::Addresses => addresses::render(body_area, layout, app, frame),
         }
     }
-
-    buttons::render(
-        &app.generate.derivation_buttons,
-        app.generate.focus == Some(Focus::Derivation),
-        derivations_area,
-        frame,
-    );
 }
 
 pub fn key(key_code: KeyCode, app: &mut App) {

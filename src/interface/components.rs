@@ -11,7 +11,7 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
         if index > 0 {
             spans.push(Span::raw(" | ").dark_gray());
         }
-        spans.push(Span::raw(i[0]).bold().fg(style::fg()));
+        spans.push(Span::raw(i[0]).bold().fg(style::instructions_color()));
         spans.push(Span::raw(" "));
         spans.push(Span::raw(i[1]));
     }
@@ -82,9 +82,9 @@ pub fn render_input<'a>(
 }
 
 pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
-    let block = style::titled_block(title)
+    let block = style::titled_block(title, style::color())
         .padding(Padding::new(1, 1, 1, 0))
-        .border_style(style::fg());
+        .border_style(style::color());
 
     if content.as_ref().is_empty() {
         let block_area = Rect {

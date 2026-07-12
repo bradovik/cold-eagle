@@ -53,10 +53,9 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
     frame.render_widget(Block::new().add_modifier(Modifier::DIM), frame.area());
 
     let (title, color) = popup_ref.kind.title_and_color();
-    let style = Style::new().fg(color);
 
     let content = Text::from(vec![
-        Line::from(popup_ref.message.as_str()).style(style).bold(),
+        Line::from(popup_ref.message.as_str()).fg(color).bold(),
         instructions_line(popup_ref.action.is_some()),
     ]);
 
@@ -70,7 +69,7 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
     let height = content.height() as u16 + 2;
 
     let area = centered_rect(width, height, frame.area());
-    let block = style::titled_block(title).border_style(style);
+    let block = style::titled_block(title, color);
 
     frame.render_widget(Clear, area);
     frame.render_widget(Paragraph::new(content).block(block), area);

@@ -16,7 +16,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(style::focused_titled_block("Mnemonic Language", true)),
+        list.block(style::titled_block("Mnemonic Language", style::color())),
         layout.content,
         &mut app.generate.languages_list,
     );

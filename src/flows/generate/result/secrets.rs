@@ -55,7 +55,7 @@ pub struct State {
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     if let Some(derivation) = Derivation::ALL.get(app.generate.derivation_buttons.focus) {
-        let block = style::block();
+        let block = style::focused_block(app.generate.focus == None, style::color());
         let inner = block.inner(area);
 
         let wallet = &app.generate.wallet.as_ref().unwrap();

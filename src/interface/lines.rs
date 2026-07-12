@@ -65,7 +65,7 @@ pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> 
             Span::raw("[").dark_gray(),
             Span::raw(symbols::DOT).bold(),
             Span::raw("] ").dark_gray(),
-            Span::styled(text, style.fg(style::fg())),
+            Span::styled(text, style.fg(style::color())),
             Span::raw(" ☚ ").dark_gray(),
             Span::styled("Selected", style),
         ])

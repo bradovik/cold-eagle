@@ -1,46 +1,51 @@
 use crate::prelude::*;
 use ratatui::layout::Layout;
 
-pub fn fg() -> Color {
+pub fn color() -> Color {
     Color::Green
 }
 
-fn border_color(focused: bool) -> Color {
-    if focused { fg() } else { Color::DarkGray }
+pub fn list_color() -> Color {
+    Color::default()
 }
 
-pub fn block() -> Block<'static> {
+pub fn instructions_color() -> Color {
+    Color::Yellow
+}
+
+fn border_color(focused: bool) -> Color {
+    if focused { color() } else { Color::DarkGray }
+}
+
+pub fn block(color: Color) -> Block<'static> {
     Block::bordered()
         .padding(Padding::horizontal(1))
         .border_type(BorderType::Rounded)
         .title_style(Style::reset())
+        .border_style(Style::default().fg(color))
 }
 
-pub fn styled_block(color: Color) -> Block<'static> {
-    block().border_style(Style::default().fg(color))
-}
-
-pub fn titled_block<T: AsRef<str>>(title: T) -> Block<'static> {
-    block()
+pub fn titled_block<T: AsRef<str>>(title: T, color: Color) -> Block<'static> {
+    block(color)
         .title_top(format!(" {} ", title.as_ref()))
         .title_alignment(Alignment::Center)
 }
 
-pub fn styled_titled_block<T: AsRef<str>>(title: T, color: Color) -> Block<'static> {
-    titled_block(title).border_style(Style::default().fg(color))
+pub fn focused_block(focused: bool, color: Color) -> Block<'static> {
+    block(color).border_style(border_color(focused))
 }
 
-pub fn focused_block(focused: bool) -> Block<'static> {
-    block().border_style(border_color(focused))
-}
-
-pub fn focused_titled_block<T: AsRef<str>>(title: T, focused: bool) -> Block<'static> {
-    titled_block(title).border_style(border_color(focused))
+pub fn focused_titled_block<T: AsRef<str>>(
+    title: T,
+    focused: bool,
+    color: Color,
+) -> Block<'static> {
+    titled_block(title, color).border_style(border_color(focused))
 }
 
 pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
     List::new(list)
-        .highlight_style(Style::default().reversed().bold())
+        .highlight_style(Style::default().fg(list_color()).reversed().bold())
         .highlight_symbol("> ")
 }
 
@@ -48,7 +53,7 @@ pub fn scrollbar() -> Scrollbar<'static> {
     Scrollbar::new(ScrollbarOrientation::VerticalRight)
         .thumb_symbol("█")
         .track_symbol(Some("░"))
-        .thumb_style(Style::default().fg(fg()))
+        .thumb_style(Style::default().fg(color()))
         .track_style(Style::default().fg(Color::DarkGray))
         .begin_symbol(Some("▴"))
         .end_symbol(Some("▾"))

@@ -43,7 +43,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .areas(layout.content);
 
     frame.render_widget(
-        Paragraph::new(notes).block(style::styled_titled_block("Notes", Color::Yellow)),
+        Paragraph::new(notes).block(style::titled_block("Notes", Color::DarkGray)),
         notes_area,
     );
 
@@ -54,6 +54,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         style::focused_titled_block(
             "BIP39 Passphrase (optional)",
             app.generate.editing_passphrase,
+            style::color(),
         ),
         input_area,
         frame,
