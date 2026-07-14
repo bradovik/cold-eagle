@@ -18,14 +18,14 @@ impl Derivation {
         Self::BIP141,
     ];
 
-    pub fn index(&self) -> usize {
-        Self::ALL.iter().position(|e| e == self).unwrap()
+    pub fn selected(&self) -> usize {
+        Self::ALL.iter().position(|e| e == self).unwrap_or(0)
     }
     pub fn previous(&self) -> Self {
-        Self::ALL[(self.index() + Self::ALL.len() - 1) % Self::ALL.len()]
+        Self::ALL[(self.selected() + Self::ALL.len() - 1) % Self::ALL.len()]
     }
     pub fn next(&self) -> Self {
-        Self::ALL[(self.index() + 1) % Self::ALL.len()]
+        Self::ALL[(self.selected() + 1) % Self::ALL.len()]
     }
 
     pub fn as_string(&self) -> &'static str {

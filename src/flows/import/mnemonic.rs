@@ -47,7 +47,10 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         "stay thought control melt...",
         &mut app.import.secret,
         app.import.secret_focused,
-        style::titled_block("Secret - Mnemonic / Xpriv / Xpub...", style::color()),
+        style::titled_block(
+            "Secret - Mnemonic / Xpriv / Xpub...",
+            style::default_color(),
+        ),
         input_area,
         frame,
     );

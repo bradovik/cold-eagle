@@ -21,19 +21,19 @@ impl HomeState {
             buttons: ButtonsState {
                 list: vec![
                     Button {
-                        icon: Some("⚒"),
+                        icon: Some("🎲"),
                         text: "Generate",
-                        color: style::color(),
+                        color: style::default_color(),
                     },
                     Button {
-                        icon: Some("🗝"),
+                        icon: Some("🔑"),
                         text: "Import",
-                        color: style::color(),
+                        color: style::default_color(),
                     },
                     Button {
-                        icon: Some("⚙"),
+                        icon: Some("📟"),
                         text: "Settings",
-                        color: style::color(),
+                        color: style::default_color(),
                     },
                 ],
                 focus: 0,
@@ -114,7 +114,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_scrollable_text(
         &content,
         &mut app.home.scroll,
-        style::titled_block("Content", style::color()),
+        style::titled_block("Content", style::default_color()),
         content_area,
         frame,
     );
@@ -128,21 +128,12 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     );
 }
 
-pub fn key(app: &mut App, key: KeyEvent) {
+pub fn key(key: KeyEvent, app: &mut App) {
     let key_code = helpers::normalize(key.code);
 
     match key_code {
-        KeyCode::Down | KeyCode::Char('j') => {
-            app.home.scroll.offset = app
-                .home
-                .scroll
-                .offset
-                .saturating_add(1)
-                .min(app.home.scroll.max_offset);
-        }
-        KeyCode::Up | KeyCode::Char('k') => {
-            app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
-        }
+        KeyCode::Down | KeyCode::Char('j') => app.home.scroll.down(),
+        KeyCode::Up | KeyCode::Char('k') => app.home.scroll.up(),
 
         KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => app.home.buttons.next(),
         KeyCode::Left | KeyCode::Char('h') => app.home.buttons.previous(),
@@ -160,18 +151,8 @@ pub fn key(app: &mut App, key: KeyEvent) {
 
 pub fn mouse(app: &mut App, mouse: MouseEvent) {
     match mouse.kind {
-        MouseEventKind::ScrollDown => {
-            app.home.scroll.offset = app
-                .home
-                .scroll
-                .offset
-                .saturating_add(1)
-                .min(app.home.scroll.max_offset);
-        }
-        MouseEventKind::ScrollUp => {
-            app.home.scroll.offset = app.home.scroll.offset.saturating_sub(1);
-        }
-
+        MouseEventKind::ScrollDown => app.home.scroll.down(),
+        MouseEventKind::ScrollUp => app.home.scroll.up(),
         _ => {}
     }
 }

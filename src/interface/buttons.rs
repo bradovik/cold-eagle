@@ -12,7 +12,7 @@ pub fn render(buttons: &ButtonsState, focused: bool, area: Rect, frame: &mut Fra
         let text = match button.icon {
             Some(icon) => Line::from(vec![
                 Span::raw(icon.to_string()).fg(button.color),
-                Span::raw(" | ").dark_gray(),
+                Span::raw(" ").dark_gray(),
                 Span::raw(button.text),
             ]),
             None => Line::from(button.text),
@@ -23,7 +23,7 @@ pub fn render(buttons: &ButtonsState, focused: bool, area: Rect, frame: &mut Fra
         } else if !focused {
             text.fg(Color::DarkGray)
         } else {
-            text.style(Style::default())
+            text
         };
 
         let block_color = if selected && focused {

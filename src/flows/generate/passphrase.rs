@@ -3,7 +3,7 @@ use crate::{
         App,
         popup::{Popup, PopupKind},
     },
-    flows::generate::{self, GenerateScreen, state::Focus},
+    flows::generate::{GenerateScreen, result::SecretsFocus},
     helpers,
     interface::{
         components,
@@ -13,6 +13,11 @@ use crate::{
     prelude::*,
     wallet::Wallet,
 };
+
+pub struct PassphraseScreen {
+    pub focused: bool,
+    pub text_area: TextArea<'static>,
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -49,18 +54,18 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     components::render_input(
         "No passphrase - leave blank if you don't want a passphrase",
-        &mut app.generate.passphrase,
-        app.generate.editing_passphrase,
+        &mut app.generate.passphrase_screen.text_area,
+        app.generate.passphrase_screen.focused,
         style::focused_titled_block(
             "BIP39 Passphrase (optional)",
-            app.generate.editing_passphrase,
-            style::color(),
+            app.generate.passphrase_screen.focused,
+            style::default_color(),
         ),
         input_area,
         frame,
     );
 
-    if app.generate.editing_passphrase {
+    if app.generate.passphrase_screen.focused {
         components::render_instructions(&[["Esq", "leave"]], layout.instructions, frame);
     } else {
         components::render_instructions(
@@ -79,22 +84,22 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 pub fn key(key: KeyEvent, app: &mut App) {
     let key_code = helpers::normalize(key.code);
 
-    if app.generate.editing_passphrase {
+    if app.generate.passphrase_screen.focused {
         match key_code {
             KeyCode::Esc => {
-                app.generate.passphrase.cancel_selection();
-                app.generate.editing_passphrase = false;
+                app.generate.passphrase_screen.text_area.cancel_selection();
+                app.generate.passphrase_screen.focused = false;
             }
 
             KeyCode::Char('a') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                app.generate.passphrase.select_all();
+                app.generate.passphrase_screen.text_area.select_all();
             }
 
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 app.clipboard
                     .as_mut()
                     .unwrap()
-                    .set_text(app.generate.passphrase.lines().join("\n"))
+                    .set_text(app.generate.passphrase_screen.text_area.lines().join("\n"))
                     .unwrap();
             }
 
@@ -102,30 +107,31 @@ pub fn key(key: KeyEvent, app: &mut App) {
                 app.clipboard
                     .as_mut()
                     .unwrap()
-                    .set_text(app.generate.passphrase.lines().join("\n"))
+                    .set_text(app.generate.passphrase_screen.text_area.lines().join("\n"))
                     .unwrap();
-                app.generate.passphrase.clear();
+                app.generate.passphrase_screen.text_area.clear();
             }
 
             KeyCode::Char('v') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 app.generate
-                    .passphrase
+                    .passphrase_screen
+                    .text_area
                     .insert_str(app.clipboard.as_mut().unwrap().get_text().unwrap());
             }
 
             _ => {
-                app.generate.passphrase.input(key);
+                app.generate.passphrase_screen.text_area.input(key);
             }
         }
     } else {
         match key_code {
-            KeyCode::Char('e') => app.generate.editing_passphrase = true,
+            KeyCode::Char('e') => app.generate.passphrase_screen.focused = true,
 
             KeyCode::Enter => {
                 match Wallet::generate(
                     app.generate.selected_language(),
                     app.generate.selected_words(),
-                    &app.generate.passphrase.lines().join("\n"),
+                    &app.generate.passphrase_screen.text_area.lines().join("\n"),
                 ) {
                     Ok(w) => app.generate.wallet = Some(w),
                     Err(err) => {
@@ -137,8 +143,16 @@ pub fn key(key: KeyEvent, app: &mut App) {
                     }
                 }
 
-                app.generate.screen = GenerateScreen::Result(generate::result::Screen::Secrets);
-                app.generate.focus = Some(Focus::Derivation);
+                app.generate.screen = GenerateScreen::Result;
+
+                app.generate.result_screen.derivation.focus = 3;
+                app.generate.result_screen.pages.focus = 0;
+
+                app.generate.result_screen.secrets_page.focus = SecretsFocus::Mnemonic;
+                app.generate.result_screen.secrets_page.focused = false;
+
+                app.generate.result_screen.addresses_page.page_index = 0;
+                app.generate.result_screen.addresses_page.focused = false;
             }
 
             KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Language,

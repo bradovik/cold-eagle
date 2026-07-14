@@ -39,15 +39,15 @@ pub fn update(app: &mut App) -> Result<()> {
             }
 
             match app.current_flow {
-                Flow::Home => home::key(app, key),
-                Flow::Generate => generate::key(app, key),
+                Flow::Home => home::key(key, app),
+                Flow::Generate => generate::key(key, app),
                 Flow::Import => import::key(key, app),
             }
         }
 
         Event::Mouse(mouse) => match app.current_flow {
             Flow::Home => home::mouse(app, mouse),
-            Flow::Generate => generate::mouse(app, mouse),
+            Flow::Generate => generate::mouse(mouse, app),
             _ => {}
         },
         _ => {}

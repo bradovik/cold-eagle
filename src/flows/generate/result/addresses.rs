@@ -1,6 +1,5 @@
 use crate::{
-    app::App,
-    flows::generate::state::{ADDRESSES_PER_PAGE, Focus},
+    app::{ADDRESSES_PER_PAGE, App},
     interface::{
         components, popups,
         style::{self, AppLayout},
@@ -10,27 +9,37 @@ use crate::{
 };
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
-    if let Some(derivation) = wallet::Derivation::ALL.get(app.generate.derivation_buttons.focus) {
-        let block = style::focused_block(app.generate.focus == None, style::color());
+    if let Some(derivation) =
+        wallet::Derivation::ALL.get(app.generate.result_screen.derivation.focus)
+    {
+        let block = style::focused_titled_block(
+            format!(
+                "Addresses Page - {}",
+                app.generate.result_screen.addresses_page.page_index + 1
+            ),
+            !app.generate.result_screen.addresses_page.focused,
+            style::default_color(),
+        );
+        let inner_block = block.inner(area);
         frame.render_widget(block, area);
 
         let [address_area, details_area] = Layout::default()
             .direction(Direction::Horizontal)
             .constraints([
-                if app.generate.show_details {
+                if app.generate.result_screen.addresses_page.focused {
                     Constraint::Percentage(50)
                 } else {
                     Constraint::Min(0)
                 },
-                if app.generate.show_details {
+                if app.generate.result_screen.addresses_page.focused {
                     Constraint::Percentage(50)
                 } else {
                     Constraint::Length(0)
                 },
             ])
-            .areas(area);
+            .areas(inner_block);
 
-        let page = app.generate.addresses_page;
+        let page = app.generate.result_screen.addresses_page.page_index;
 
         let wallet = app.generate.wallet.as_ref().unwrap();
         let addresses = wallet.addresses(
@@ -83,17 +92,16 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         .row_highlight_style(Style::default().fg(style::list_color()).reversed().bold());
 
         frame.render_stateful_widget(
-            table.block(style::focused_titled_block(
-                format!("Addresses - Page {}", app.generate.addresses_page + 1),
-                app.generate.focus == None && !app.generate.show_details,
-                style::color(),
-            )),
+            table,
             address_area,
-            &mut app.generate.addresses_table,
+            &mut app.generate.result_screen.addresses_page.table,
         );
 
-        if app.generate.show_details {
-            frame.render_widget(style::titled_block("Details", style::color()), details_area);
+        if app.generate.result_screen.addresses_page.focused {
+            frame.render_widget(
+                style::titled_block("Details", style::default_color()),
+                details_area,
+            );
         }
 
         components::render_instructions(
@@ -102,6 +110,8 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 ["←/→", "Switch"],
                 ["Enter", "Details"],
                 ["c", "Copy address"],
+                ["]/[", "Derivation"],
+                ["Tab", "Page"],
                 ["Esq", "Back"],
                 ["q", "Quit"],
             ],
@@ -112,19 +122,50 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 }
 
 pub fn key(key_code: KeyCode, app: &mut App) {
-    if let Some(derivation) = wallet::Derivation::ALL.get(app.generate.derivation_buttons.focus) {
+    let page = &mut app.generate.result_screen.addresses_page;
+
+    if page.focused {
         match key_code {
-            KeyCode::Down | KeyCode::Char('j') => app.generate.addresses_table.select_next(),
-            KeyCode::Up | KeyCode::Char('k') => app.generate.addresses_table.select_previous(),
-            KeyCode::Enter => app.generate.show_details = !app.generate.show_details,
+            KeyCode::Down => page.focused_scroll.down(),
+            KeyCode::Up => page.focused_scroll.up(),
+            KeyCode::Enter => page.focused = !page.focused,
+            _ => {}
+        }
+        return;
+    }
 
-            KeyCode::Right | KeyCode::Char('l') => app.generate.addresses_page += 1,
-            KeyCode::Left | KeyCode::Char('h') => {
-                app.generate.addresses_page = app.generate.addresses_page.saturating_sub(1)
-            }
+    match key_code {
+        KeyCode::Down | KeyCode::Char('j') => app
+            .generate
+            .result_screen
+            .addresses_page
+            .table
+            .select_next(),
+        KeyCode::Up | KeyCode::Char('k') => app
+            .generate
+            .result_screen
+            .addresses_page
+            .table
+            .select_previous(),
+        KeyCode::Enter => page.focused = !page.focused,
 
-            KeyCode::Char('c') => {
-                if let Some(index) = app.generate.addresses_table.selected() {
+        KeyCode::Right | KeyCode::Char('l') => {
+            app.generate.result_screen.addresses_page.page_index += 1
+        }
+        KeyCode::Left | KeyCode::Char('h') => {
+            app.generate.result_screen.addresses_page.page_index = app
+                .generate
+                .result_screen
+                .addresses_page
+                .page_index
+                .saturating_sub(1)
+        }
+
+        KeyCode::Char('c') => {
+            if let Some(derivation) =
+                wallet::Derivation::ALL.get(app.generate.result_screen.derivation.focus)
+            {
+                if let Some(index) = app.generate.result_screen.addresses_page.table.selected() {
                     if let Some(addr) = app
                         .generate
                         .wallet
@@ -142,31 +183,18 @@ pub fn key(key_code: KeyCode, app: &mut App) {
                     };
                 };
             }
-
-            KeyCode::Esc | KeyCode::Char('b') => app.generate.focus = Some(Focus::Screen),
-            KeyCode::Char('q') => app.popup = popups::quit(),
-
-            _ => {}
         }
+
+        _ => {}
     }
 }
 
 pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
-    if app.generate.show_details {
+    let page = &mut app.generate.result_screen.addresses_page;
+    if page.focused {
         match mouse_kind {
-            MouseEventKind::ScrollUp => {
-                app.generate.details_scroll.offset =
-                    app.generate.details_scroll.offset.saturating_sub(1);
-            }
-            MouseEventKind::ScrollDown => {
-                app.generate.details_scroll.offset = app
-                    .generate
-                    .details_scroll
-                    .offset
-                    .saturating_add(1)
-                    .min(app.generate.details_scroll.max_offset);
-            }
-
+            MouseEventKind::ScrollDown => page.focused_scroll.down(),
+            MouseEventKind::ScrollUp => page.focused_scroll.up(),
             _ => {}
         }
     }

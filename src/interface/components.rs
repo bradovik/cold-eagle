@@ -82,9 +82,9 @@ pub fn render_input<'a>(
 }
 
 pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
-    let block = style::titled_block(title, style::color())
+    let block = style::titled_block(title, style::default_color())
         .padding(Padding::new(1, 1, 1, 0))
-        .border_style(style::color());
+        .border_style(style::default_color());
 
     if content.as_ref().is_empty() {
         let block_area = Rect {

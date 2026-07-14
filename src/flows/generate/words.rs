@@ -1,9 +1,13 @@
 use crate::{
-    app::{App, Flow},
-    flows::generate::{GenerateScreen, state::GenerateState},
+    app::App,
+    flows::generate::{GenerateScreen, GenerateState},
     interface::{components, popups, style},
     prelude::*,
 };
+
+pub struct WordsScreen {
+    pub list: ListState,
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -25,9 +29,12 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(style::titled_block("Mnemonic Words", style::color())),
+        list.block(style::titled_block(
+            "Mnemonic Words",
+            style::default_color(),
+        )),
         layout.content,
-        &mut app.generate.words_list,
+        &mut app.generate.words_screen.list,
     );
 
     components::render_instructions(
@@ -44,11 +51,11 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
-        KeyCode::Down | KeyCode::Char('j') => app.generate.words_list.select_next(),
-        KeyCode::Up | KeyCode::Char('k') => app.generate.words_list.select_previous(),
+        KeyCode::Down | KeyCode::Char('j') => app.generate.words_screen.list.select_next(),
+        KeyCode::Up | KeyCode::Char('k') => app.generate.words_screen.list.select_previous(),
         KeyCode::Enter => app.generate.screen = GenerateScreen::Language,
 
-        KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
+        KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::EntropySource,
         KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}

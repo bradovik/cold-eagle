@@ -1,20 +1,22 @@
 use crate::prelude::*;
 use ratatui::layout::Layout;
 
-pub fn color() -> Color {
+pub fn default_color() -> Color {
     Color::Green
 }
-
 pub fn list_color() -> Color {
     Color::default()
 }
-
 pub fn instructions_color() -> Color {
     Color::Yellow
 }
 
 fn border_color(focused: bool) -> Color {
-    if focused { color() } else { Color::DarkGray }
+    if focused {
+        default_color()
+    } else {
+        Color::DarkGray
+    }
 }
 
 pub fn block(color: Color) -> Block<'static> {
@@ -53,7 +55,7 @@ pub fn scrollbar() -> Scrollbar<'static> {
     Scrollbar::new(ScrollbarOrientation::VerticalRight)
         .thumb_symbol("█")
         .track_symbol(Some("░"))
-        .thumb_style(Style::default().fg(color()))
+        .thumb_style(Style::default().fg(default_color()))
         .track_style(Style::default().fg(Color::DarkGray))
         .begin_symbol(Some("▴"))
         .end_symbol(Some("▾"))

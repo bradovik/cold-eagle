@@ -4,8 +4,10 @@ pub mod scroll;
 
 use arboard::Clipboard;
 
+pub const ADDRESSES_PER_PAGE: usize = 25;
+
 use crate::flows::{
-    generate::{GenerateScreen, state::GenerateState},
+    generate::{GenerateScreen, GenerateState},
     home::HomeState,
     import::state::ImportState,
 };

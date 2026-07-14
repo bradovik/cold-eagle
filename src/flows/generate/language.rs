@@ -1,9 +1,13 @@
 use crate::{
     app::App,
-    flows::generate::{GenerateScreen, state::GenerateState},
+    flows::generate::{GenerateScreen, GenerateState},
     interface::{components, popups, style},
     prelude::*,
 };
+
+pub struct LanguageScreen {
+    pub list: ListState,
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -16,9 +20,12 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(style::titled_block("Mnemonic Language", style::color())),
+        list.block(style::titled_block(
+            "Mnemonic Language",
+            style::default_color(),
+        )),
         layout.content,
-        &mut app.generate.languages_list,
+        &mut app.generate.language_screen.list,
     );
 
     components::render_instructions(
@@ -35,8 +42,8 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
-        KeyCode::Down | KeyCode::Char('j') => app.generate.languages_list.select_next(),
-        KeyCode::Up | KeyCode::Char('k') => app.generate.languages_list.select_previous(),
+        KeyCode::Down | KeyCode::Char('j') => app.generate.language_screen.list.select_next(),
+        KeyCode::Up | KeyCode::Char('k') => app.generate.language_screen.list.select_previous(),
         KeyCode::Enter => app.generate.screen = GenerateScreen::Passphrase,
 
         KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Words,
