@@ -1,6 +1,6 @@
 use crate::{app::buttons::ButtonsState, interface::style, prelude::*};
 
-pub fn render(buttons: &ButtonsState, focused: bool, area: Rect, frame: &mut Frame) {
+pub fn render(buttons: &ButtonsState, area: Rect, frame: &mut Frame) {
     let chunks = Layout::default()
         .direction(Direction::Horizontal)
         .constraints(buttons.list.iter().map(|_| Constraint::Fill(1)))
@@ -18,15 +18,9 @@ pub fn render(buttons: &ButtonsState, focused: bool, area: Rect, frame: &mut Fra
             None => Line::from(button.text),
         };
 
-        let text = if selected {
-            text.bold()
-        } else if !focused {
-            text.fg(Color::DarkGray)
-        } else {
-            text
-        };
+        let text = if selected { text.bold() } else { text };
 
-        let block_color = if selected && focused {
+        let block_color = if selected {
             button.color
         } else {
             Color::DarkGray

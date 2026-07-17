@@ -2,13 +2,13 @@ use crate::prelude::*;
 use ratatui::layout::Layout;
 
 pub fn default_color() -> Color {
-    Color::Green
+    Color::Blue
 }
 pub fn list_color() -> Color {
     Color::default()
 }
 pub fn instructions_color() -> Color {
-    Color::Yellow
+    Color::Green
 }
 
 fn border_color(focused: bool) -> Color {

@@ -40,7 +40,40 @@ impl GenerateState {
         Self {
             screen: GenerateScreen::EntropySource,
             entropy_source_screen: EntropySourceScreen {
-                list: ListState::default().with_selected(Some(0)),
+                buttons: ButtonsState {
+                    list: vec![
+                        Button {
+                            icon: Some("⤭"),
+                            text: "Random",
+                            color: style::default_color(),
+                        },
+                        Button {
+                            icon: Some("⊶"),
+                            text: "Binary",
+                            color: style::default_color(),
+                        },
+                        Button {
+                            icon: Some("⚄"),
+                            text: "Dice",
+                            color: style::default_color(),
+                        },
+                        Button {
+                            icon: Some("⛓"),
+                            text: "Hex",
+                            color: style::default_color(),
+                        },
+                        Button {
+                            icon: Some("♣"),
+                            text: "Card",
+                            color: style::default_color(),
+                        },
+                    ],
+                    focus: 0,
+                },
+                scroll: ScrollState {
+                        offset: 0,
+                        max_offset: 0,
+                    }
             },
             words_screen: WordsScreen {
                 list: ListState::default().with_selected(Some(0)),

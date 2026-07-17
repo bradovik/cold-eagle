@@ -33,18 +33,18 @@ pub fn status<'a>(status: Status, text: impl Into<Cow<'a, str>>, highlight: bool
     };
 
     Line::from(vec![
-        Span::raw("[").dark_gray(),
+        Span::raw("|").dark_gray(),
         Span::raw(glyph).fg(color).bold(),
-        Span::raw("] ").dark_gray(),
+        Span::raw("| ").dark_gray(),
         Span::styled(text, text_style),
     ])
 }
 
 pub fn branch<'a>(text: impl Into<Cow<'a, str>>, is_last: bool, highlight: bool) -> Line<'a> {
     let glyph = if is_last {
-        format!(" └{} ", symbols::DOT)
+        format!(" └─ ")
     } else {
-        format!(" ├{} ", symbols::DOT)
+        format!(" ├─ ")
     };
     let text_style = if highlight {
         Style::new().bold()

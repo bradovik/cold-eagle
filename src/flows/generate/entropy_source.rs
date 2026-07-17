@@ -1,8 +1,5 @@
 use crate::{
-    app::{App, Flow},
-    flows::generate::GenerateScreen,
-    interface::{components, popups, style},
-    prelude::*,
+    app::{App, Flow, buttons::ButtonsState, scroll::ScrollState}, flows::generate::GenerateScreen, interface::{buttons, components, lines::{self, Status}, popups, style}, prelude::*,
 };
 
 #[derive(PartialEq, Clone, Copy)]
@@ -21,39 +18,42 @@ impl EntropySource {
         Self::Hex,
         Self::Card,
     ];
-
-    pub fn as_string(&self) -> &'static str {
-        match self {
-            Self::Random => "Random (default)",
-            Self::Binary => "Binary [0/1] -> 101010011",
-            Self::Dice => "Dice [1/6] -> ⚅ ⚁ ⚄ ⚂ ⚄ ⚅ ⚂ ⚃",
-            Self::Hex => "Hex [0-9A-F] -> 4187a8bfd9",
-            Self::Card => "Card [A-K][♠ ♥ ♦ ♣] -> A♠ K♥ 7♦ 3♣",
-        }
-    }
 }
 
 pub struct EntropySourceScreen {
-    pub list: ListState,
+    pub buttons: ButtonsState,
+    pub scroll: ScrollState,
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
-    let list = style::list(
-        EntropySource::ALL
-            .iter()
-            .map(|e| ListItem::from(e.as_string()))
-            .collect(),
-    );
+    let [content_area, buttons_area] =
+        Layout::vertical([Constraint::Fill(0), Constraint::Length(3)]).areas(layout.content);
 
-    frame.render_stateful_widget(
-        list.block(style::titled_block(
+    let text = &Text::from(vec![
+        lines::status(Status::Info(Color::White), "Random", false),
+        lines::branch("Random", true, false),
+    ]);
+    components::render_scrollable_text(text, &mut app.generate.entropy_source_screen.scroll, style::titled_block(
             "Entropy Source",
             style::default_color(),
-        )),
-        layout.content,
-        &mut app.generate.words_screen.list,
+        ), content_area, frame);
+
+    /*
+
+    Self::Random => "Random (default)",
+    Self::Binary => "Binary [0/1] -> 101010011",
+    Self::Dice => "Dice [1/6] -> ⚅ ⚁ ⚄ ⚂ ⚄ ⚅ ⚂ ⚃",
+    Self::Hex => "Hex [0-9A-F] -> 4187a8bfd9",
+    Self::Card => "Card [A-K][♠ ♥ ♦ ♣] -> A♠ K♥ 7♦ 3♣",
+
+    */
+
+    buttons::render(
+        &app.generate.entropy_source_screen.buttons,
+        buttons_area,
+        frame,
     );
 
     components::render_instructions(

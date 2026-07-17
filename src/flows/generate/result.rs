@@ -97,11 +97,10 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     buttons::render(
         &app.generate.result_screen.derivation,
-        true,
         derivations_area,
         frame,
     );
-    buttons::render(&app.generate.result_screen.pages, true, screens_area, frame);
+    buttons::render(&app.generate.result_screen.pages, screens_area, frame);
 
     match app.generate.result_screen.pages.focus {
         0 => secrets::render(body_area, layout, app, frame),

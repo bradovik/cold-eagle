@@ -21,17 +21,17 @@ impl HomeState {
             buttons: ButtonsState {
                 list: vec![
                     Button {
-                        icon: Some("🎲"),
+                        icon: Some("⤭"),
                         text: "Generate",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: Some("🔑"),
+                        icon: Some("⚷"),
                         text: "Import",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: Some("📟"),
+                        icon: Some("⚙"),
                         text: "Settings",
                         color: style::default_color(),
                     },
@@ -119,7 +119,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         frame,
     );
 
-    buttons::render(&app.home.buttons, true, buttons_area, frame);
+    buttons::render(&app.home.buttons, buttons_area, frame);
 
     components::render_instructions(
         &[["←/→", "Navigate"], ["Enter", "Select"], ["q", "Quit"]],
