@@ -71,9 +71,9 @@ impl GenerateState {
                     focus: 0,
                 },
                 scroll: ScrollState {
-                        offset: 0,
-                        max_offset: 0,
-                    }
+                    offset: 0,
+                    max_offset: 0,
+                },
             },
             words_screen: WordsScreen {
                 list: ListState::default().with_selected(Some(0)),
@@ -100,12 +100,12 @@ impl GenerateState {
                 pages: ButtonsState {
                     list: vec![
                         Button {
-                            icon: Some("🔑"),
+                            icon: Some("⚷"),
                             text: "Secrets",
                             color: style::default_color(),
                         },
                         Button {
-                            icon: Some("📙"),
+                            icon: Some("⛁"),
                             text: "Addresses",
                             color: style::default_color(),
                         },

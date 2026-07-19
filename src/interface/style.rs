@@ -2,7 +2,7 @@ use crate::prelude::*;
 use ratatui::layout::Layout;
 
 pub fn default_color() -> Color {
-    Color::Blue
+    Color::Yellow
 }
 pub fn list_color() -> Color {
     Color::default()

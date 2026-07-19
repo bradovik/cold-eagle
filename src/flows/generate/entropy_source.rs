@@ -1,5 +1,12 @@
 use crate::{
-    app::{App, Flow, buttons::ButtonsState, scroll::ScrollState}, flows::generate::GenerateScreen, interface::{buttons, components, lines::{self, Status}, popups, style}, prelude::*,
+    app::{App, Flow, buttons::ButtonsState, scroll::ScrollState},
+    flows::generate::GenerateScreen,
+    interface::{
+        buttons, components,
+        lines::{self, Status},
+        popups, style,
+    },
+    prelude::*,
 };
 
 #[derive(PartialEq, Clone, Copy)]
@@ -35,10 +42,13 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         lines::status(Status::Info(Color::White), "Random", false),
         lines::branch("Random", true, false),
     ]);
-    components::render_scrollable_text(text, &mut app.generate.entropy_source_screen.scroll, style::titled_block(
-            "Entropy Source",
-            style::default_color(),
-        ), content_area, frame);
+    components::render_scrollable_text(
+        text,
+        &mut app.generate.entropy_source_screen.scroll,
+        style::titled_block("Entropy Source", style::default_color()),
+        content_area,
+        frame,
+    );
 
     /*
 
@@ -70,8 +80,8 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
-        KeyCode::Down | KeyCode::Char('j') => app.generate.words_screen.list.select_next(),
-        KeyCode::Up | KeyCode::Char('k') => app.generate.words_screen.list.select_previous(),
+        KeyCode::Right | KeyCode::Char('l') => app.generate.entropy_source_screen.buttons.next(),
+        KeyCode::Left | KeyCode::Char('h') => app.generate.entropy_source_screen.buttons.previous(),
         KeyCode::Enter => app.generate.screen = GenerateScreen::Words,
 
         KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
@@ -80,3 +90,5 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         _ => {}
     }
 }
+
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {}

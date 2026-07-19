@@ -33,18 +33,18 @@ pub fn status<'a>(status: Status, text: impl Into<Cow<'a, str>>, highlight: bool
     };
 
     Line::from(vec![
-        Span::raw("|").dark_gray(),
+        Span::raw("▌ ").fg(color),
         Span::raw(glyph).fg(color).bold(),
-        Span::raw("| ").dark_gray(),
+        Span::raw(" ").dark_gray(),
         Span::styled(text, text_style),
     ])
 }
 
 pub fn branch<'a>(text: impl Into<Cow<'a, str>>, is_last: bool, highlight: bool) -> Line<'a> {
     let glyph = if is_last {
-        format!(" └─ ")
+        format!("  └─ ")
     } else {
-        format!(" ├─ ")
+        format!("  ├─ ")
     };
     let text_style = if highlight {
         Style::new().bold()
@@ -58,20 +58,21 @@ pub fn branch<'a>(text: impl Into<Cow<'a, str>>, is_last: bool, highlight: bool)
     ]);
 }
 
-pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> {
+pub fn selection<'a, T>(text: T, selected: bool) -> Line<'a>
+where
+    T: Into<Cow<'a, str>>,
+{
+    let color = style::default_color();
     let style = Style::new().bold();
     let line = if selected {
         Line::from(vec![
-            Span::raw("[").dark_gray(),
-            Span::raw(symbols::DOT).bold(),
-            Span::raw("] ").dark_gray(),
-            Span::styled(text, style.fg(style::default_color())),
-            Span::raw(" ☚ ").dark_gray(),
-            Span::styled("Selected", style),
+            Span::styled("▌ ", style.fg(color)),
+            Span::styled(text, style.fg(color)),
+            Span::raw(" ☚"),
         ])
     } else {
         Line::from(vec![
-            Span::raw("[ ] ").dark_gray(),
+            Span::raw("▌ ").dark_gray(),
             Span::styled(text, style),
         ])
     };
