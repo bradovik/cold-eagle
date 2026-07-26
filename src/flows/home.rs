@@ -1,6 +1,8 @@
 use crate::app::buttons::{Button, ButtonsState};
 use crate::app::scroll::ScrollState;
+use crate::interface::lines::Branch;
 use crate::interface::{buttons, popups};
+use crate::{PROJECT_NAME, PROJECT_VERSION, helpers, prelude::*};
 use crate::{
     app::{App, Flow},
     interface::{
@@ -9,7 +11,6 @@ use crate::{
         style,
     },
 };
-use crate::{helpers, prelude::*};
 
 pub struct HomeState {
     pub buttons: ButtonsState,
@@ -21,18 +22,18 @@ impl HomeState {
             buttons: ButtonsState {
                 list: vec![
                     Button {
-                        icon: Some("⤭"),
-                        text: "Generate",
+                        icon: None,
+                        text: "New Seed",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: Some("⚷"),
-                        text: "Import",
+                        icon: None,
+                        text: "Import Seed",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: Some("⚙"),
-                        text: "Settings",
+                        icon: Some("/"),
+                        text: "Options",
                         color: style::default_color(),
                     },
                 ],
@@ -86,27 +87,32 @@ pub fn render(frame: &mut Frame, app: &mut App) {
             "Your mnemonic in multiple languages and derivation path's",
             false,
         ),
-        lines::status(Status::Success, "You only need a terminal :)", false),
-        Line::from(""),
-        lines::status(Status::Bullet(Color::default()), "Offline Usage", true),
-        lines::branch(
+        lines::status(
+            Status::Info(Color::default()),
             "You can use this tool without having to be online",
-            true,
             false,
         ),
+        lines::status(Status::Success, "You only need a terminal :)", false),
         Line::raw(""),
-        lines::status(Status::Bullet(Color::Yellow), "Official Repository", false),
-        lines::branch("github.com/soon...", true, false),
-        Line::from(""),
-        lines::status(Status::Bullet(Color::Green), "Libraries", true),
+        lines::status(Status::Info(Color::Yellow), "Official Repository", true),
         lines::branch(
-            "bitcoin → https://github.com/rust-bitcoin/rust-bitcoin",
+            Branch::Last,
+            "github.com/victorhonos/naked-eagle",
+            Color::default(),
             false,
+        ),
+        Line::from(""),
+        lines::status(Status::Info(Color::Green), "Libraries", true),
+        lines::branch(
+            Branch::Middle,
+            "bitcoin → https://github.com/rust-bitcoin/rust-bitcoin",
+            Color::LightGreen,
             false,
         ),
         lines::branch(
+            Branch::Last,
             "bip39 → https://github.com/rust-bitcoin/rust-bip39",
-            true,
+            Color::LightGreen,
             false,
         ),
     ]);
@@ -114,7 +120,13 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     components::render_scrollable_text(
         &content,
         &mut app.home.scroll,
-        style::titled_block("Content", style::default_color()),
+        style::titled_block(
+            Line::from(vec![
+                Span::from(format!(" {}", PROJECT_NAME)),
+                Span::from(format!(" {} ", PROJECT_VERSION)).fg(Color::DarkGray),
+            ]),
+            style::default_color(),
+        ),
         content_area,
         frame,
     );

@@ -8,7 +8,7 @@ pub fn list_color() -> Color {
     Color::default()
 }
 pub fn instructions_color() -> Color {
-    Color::Green
+    Color::default()
 }
 
 fn border_color(focused: bool) -> Color {
@@ -23,39 +23,35 @@ pub fn block(color: Color) -> Block<'static> {
     Block::bordered()
         .padding(Padding::horizontal(1))
         .border_type(BorderType::Rounded)
-        .title_style(Style::reset())
         .border_style(Style::default().fg(color))
 }
 
-pub fn titled_block<T: AsRef<str>>(title: T, color: Color) -> Block<'static> {
-    block(color)
-        .title_top(format!(" {} ", title.as_ref()))
-        .title_alignment(Alignment::Center)
+pub fn titled_block<'a>(title_line: Line<'a>, block_color: Color) -> Block<'a> {
+    block(block_color)
+        .title("")
+        .title("")
+        .title("")
+        .title("")
+        .title(title_line)
+        .title_alignment(Alignment::Left)
 }
 
 pub fn focused_block(focused: bool, color: Color) -> Block<'static> {
     block(color).border_style(border_color(focused))
 }
 
-pub fn focused_titled_block<T: AsRef<str>>(
-    title: T,
-    focused: bool,
-    color: Color,
-) -> Block<'static> {
+pub fn focused_titled_block(title: Line<'static>, focused: bool, color: Color) -> Block<'static> {
     titled_block(title, color).border_style(border_color(focused))
 }
 
 pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
-    List::new(list)
-        .highlight_style(Style::default().fg(list_color()).reversed().bold())
-        .highlight_symbol("> ")
+    List::new(list).highlight_style(Style::default().fg(list_color()).reversed().bold())
 }
 
 pub fn scrollbar() -> Scrollbar<'static> {
     Scrollbar::new(ScrollbarOrientation::VerticalRight)
         .thumb_symbol("█")
         .track_symbol(Some("░"))
-        .thumb_style(Style::default().fg(default_color()))
         .track_style(Style::default().fg(Color::DarkGray))
         .begin_symbol(Some("▴"))
         .end_symbol(Some("▾"))

@@ -8,6 +8,13 @@ use crate::{
 pub struct LanguageScreen {
     pub list: ListState,
 }
+impl LanguageScreen {
+    pub fn new() -> Self {
+        Self {
+            list: ListState::default().with_selected(Some(0)),
+        }
+    }
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -21,7 +28,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     frame.render_stateful_widget(
         list.block(style::titled_block(
-            "Mnemonic Language",
+            Line::from(" Mnemonic Language "),
             style::default_color(),
         )),
         layout.content,

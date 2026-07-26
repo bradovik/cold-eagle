@@ -5,22 +5,14 @@ pub mod result;
 pub mod words;
 
 use crate::{
-    app::{
-        App,
-        buttons::{Button, ButtonsState},
-        scroll::ScrollState,
-    },
+    app::App,
     flows::generate::{
-        entropy_source::EntropySourceScreen,
-        language::LanguageScreen,
-        passphrase::PassphraseScreen,
-        result::{AddressesPage, ResultScreen, SecretsFocus, SecretsPage},
-        words::WordsScreen,
+        entropy_source::EntropySourceScreen, language::LanguageScreen,
+        passphrase::PassphraseScreen, result::ResultScreen, words::WordsScreen,
     },
     helpers,
-    interface::style,
     prelude::*,
-    wallet::{Derivation, Wallet},
+    wallet::Wallet,
 };
 
 pub struct GenerateState {
@@ -39,97 +31,11 @@ impl GenerateState {
     pub fn new() -> Self {
         Self {
             screen: GenerateScreen::EntropySource,
-            entropy_source_screen: EntropySourceScreen {
-                buttons: ButtonsState {
-                    list: vec![
-                        Button {
-                            icon: Some("⤭"),
-                            text: "Random",
-                            color: style::default_color(),
-                        },
-                        Button {
-                            icon: Some("⊶"),
-                            text: "Binary",
-                            color: style::default_color(),
-                        },
-                        Button {
-                            icon: Some("⚄"),
-                            text: "Dice",
-                            color: style::default_color(),
-                        },
-                        Button {
-                            icon: Some("⛓"),
-                            text: "Hex",
-                            color: style::default_color(),
-                        },
-                        Button {
-                            icon: Some("♣"),
-                            text: "Card",
-                            color: style::default_color(),
-                        },
-                    ],
-                    focus: 0,
-                },
-                scroll: ScrollState {
-                    offset: 0,
-                    max_offset: 0,
-                },
-            },
-            words_screen: WordsScreen {
-                list: ListState::default().with_selected(Some(0)),
-            },
-            language_screen: LanguageScreen {
-                list: ListState::default().with_selected(Some(0)),
-            },
-            passphrase_screen: PassphraseScreen {
-                focused: false,
-                text_area: TextArea::default(),
-            },
-            result_screen: ResultScreen {
-                derivation: ButtonsState {
-                    list: Derivation::ALL
-                        .iter()
-                        .map(|d| Button {
-                            icon: None,
-                            text: d.as_string(),
-                            color: style::default_color(),
-                        })
-                        .collect(),
-                    focus: 0,
-                },
-                pages: ButtonsState {
-                    list: vec![
-                        Button {
-                            icon: Some("⚷"),
-                            text: "Secrets",
-                            color: style::default_color(),
-                        },
-                        Button {
-                            icon: Some("⛁"),
-                            text: "Addresses",
-                            color: style::default_color(),
-                        },
-                    ],
-                    focus: 0,
-                },
-                secrets_page: SecretsPage {
-                    scroll: ScrollState {
-                        offset: 0,
-                        max_offset: 0,
-                    },
-                    focus: SecretsFocus::Mnemonic,
-                    focused: false,
-                },
-                addresses_page: AddressesPage {
-                    page_index: 0,
-                    table: TableState::default().with_selected(Some(0)),
-                    focused: false,
-                    focused_scroll: ScrollState {
-                        offset: 0,
-                        max_offset: 0,
-                    },
-                },
-            },
+            entropy_source_screen: EntropySourceScreen::new(),
+            words_screen: WordsScreen::new(),
+            language_screen: LanguageScreen::new(),
+            passphrase_screen: PassphraseScreen::new(),
+            result_screen: ResultScreen::new(),
             wallet: None,
         }
     }

@@ -69,7 +69,7 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
     let height = content.height() as u16 + 2;
 
     let area = centered_rect(width, height, frame.area());
-    let block = style::titled_block(title, color);
+    let block = style::titled_block(Line::from(title), color);
 
     frame.render_widget(Clear, area);
     frame.render_widget(Paragraph::new(content).block(block), area);

@@ -18,6 +18,14 @@ pub struct PassphraseScreen {
     pub focused: bool,
     pub text_area: TextArea<'static>,
 }
+impl PassphraseScreen {
+    pub fn new() -> Self {
+        Self {
+            focused: false,
+            text_area: TextArea::default(),
+        }
+    }
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -48,7 +56,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .areas(layout.content);
 
     frame.render_widget(
-        Paragraph::new(notes).block(style::titled_block("Notes", Color::DarkGray)),
+        Paragraph::new(notes).block(style::titled_block(Line::from(" Notes "), Color::DarkGray)),
         notes_area,
     );
 
@@ -57,7 +65,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         &mut app.generate.passphrase_screen.text_area,
         app.generate.passphrase_screen.focused,
         style::focused_titled_block(
-            "BIP39 Passphrase (optional)",
+            Line::from(" BIP39 Passphrase (optional) "),
             app.generate.passphrase_screen.focused,
             style::default_color(),
         ),

@@ -2,9 +2,14 @@ pub mod addresses;
 pub mod secrets;
 
 use crate::{
-    app::{App, AppAction, buttons::ButtonsState, scroll::ScrollState},
+    app::{
+        App, AppAction,
+        buttons::{Button, ButtonsState},
+        scroll::ScrollState,
+    },
     interface::{buttons, popups, style},
     prelude::*,
+    wallet::Derivation,
 };
 
 #[derive(Copy, Clone, PartialEq)]
@@ -63,6 +68,55 @@ pub struct ResultScreen {
     pub pages: ButtonsState,
     pub secrets_page: SecretsPage,
     pub addresses_page: AddressesPage,
+}
+impl ResultScreen {
+    pub fn new() -> Self {
+        Self {
+            derivation: ButtonsState {
+                list: Derivation::ALL
+                    .iter()
+                    .map(|d| Button {
+                        icon: None,
+                        text: d.as_string(),
+                        color: style::default_color(),
+                    })
+                    .collect(),
+                focus: 0,
+            },
+            pages: ButtonsState {
+                list: vec![
+                    Button {
+                        icon: None,
+                        text: "Secrets",
+                        color: style::default_color(),
+                    },
+                    Button {
+                        icon: None,
+                        text: "Addresses",
+                        color: style::default_color(),
+                    },
+                ],
+                focus: 0,
+            },
+            secrets_page: SecretsPage {
+                scroll: ScrollState {
+                    offset: 0,
+                    max_offset: 0,
+                },
+                focus: SecretsFocus::Mnemonic,
+                focused: false,
+            },
+            addresses_page: AddressesPage {
+                page_index: 0,
+                table: TableState::default().with_selected(Some(0)),
+                focused: false,
+                focused_scroll: ScrollState {
+                    offset: 0,
+                    max_offset: 0,
+                },
+            },
+        }
+    }
 }
 
 #[derive(PartialEq, Copy, Clone)]

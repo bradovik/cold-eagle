@@ -48,7 +48,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         &mut app.import.secret,
         app.import.secret_focused,
         style::titled_block(
-            "Secret - Mnemonic / Xpriv / Xpub...",
+            Line::from("Secret - Mnemonic / Xpriv / Xpub..."),
             style::default_color(),
         ),
         input_area,

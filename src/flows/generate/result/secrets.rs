@@ -2,7 +2,9 @@ use crate::{
     app::App,
     flows::generate::result::SecretsFocus,
     interface::{
-        components, lines, popups,
+        components,
+        lines::{self, Branch},
+        popups,
         style::{self, AppLayout},
     },
     prelude::*,
@@ -12,7 +14,7 @@ use crate::{
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     if let Some(derivation) = Derivation::ALL.get(app.generate.result_screen.derivation.focus) {
         let block = style::focused_titled_block(
-            "Secrets Page",
+            Line::from(" Secrets "),
             !app.generate.result_screen.secrets_page.focused,
             style::default_color(),
         );
@@ -32,19 +34,24 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         ));
         for i in 0..mid {
             let mut spans = vec![Span::raw(format!(
-                "{:>2}. {:<width$}",
+                "{:02}. {:<width$}",
                 i + 1,
                 words[i],
-                width = words.iter().map(|w| w.len()).max().unwrap_or(0) + 2
+                width = words.iter().map(|w| w.len()).max().unwrap_or(0) + 1
             ))];
 
             if let Some(right) = words.get(i + mid) {
-                spans.push(Span::raw(format!("{:>2}. {}", i + mid + 1, right)));
+                spans.push(Span::raw(format!("{:02}. {}", i + mid + 1, right)));
             }
 
             text.push_line(lines::branch(
+                if (i + 1) >= mid {
+                    Branch::Last
+                } else {
+                    Branch::Middle
+                },
                 Line::from(spans).to_string(),
-                (i + 1) >= mid,
+                Color::LightYellow,
                 false,
             ))
         }
@@ -69,7 +76,16 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                     l.to_string()
                 };
 
-                text.push_line(lines::branch(line, is_last, false));
+                text.push_line(lines::branch(
+                    if is_last {
+                        Branch::Last
+                    } else {
+                        Branch::Middle
+                    },
+                    line,
+                    Color::LightYellow,
+                    false,
+                ));
             }
         } else {
             text.push_line(lines::selection(
@@ -83,7 +99,12 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             "BIP32 Root Key",
             matches!(focus, SecretsFocus::BIP32RootKey),
         ));
-        text.push_line(lines::branch(wallet.bip32_root_key(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.bip32_root_key(),
+            Color::LightYellow,
+            false,
+        ));
 
         text.push_line("");
         text.push_line(lines::selection(
@@ -91,8 +112,9 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             matches!(focus, SecretsFocus::ExtendedPrivKey),
         ));
         text.push_line(lines::branch(
+            Branch::Last,
             wallet.extended_priv_key(*derivation),
-            true,
+            Color::LightYellow,
             false,
         ));
 
@@ -102,8 +124,9 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             matches!(focus, SecretsFocus::ExtendedPubKey),
         ));
         text.push_line(lines::branch(
+            Branch::Last,
             wallet.extended_pub_key(*derivation),
-            true,
+            Color::LightBlue,
             false,
         ));
 
@@ -112,35 +135,60 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             "Seed",
             matches!(focus, SecretsFocus::Seed),
         ));
-        text.push_line(lines::branch(wallet.seed(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.seed(),
+            Color::LightYellow,
+            false,
+        ));
 
         text.push_line("");
         text.push_line(lines::selection(
             "Filtered Entropy",
             matches!(focus, SecretsFocus::FilteredEntropy),
         ));
-        text.push_line(lines::branch(wallet.entropy(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.entropy(),
+            Color::LightYellow,
+            false,
+        ));
 
         text.push_line("");
         text.push_line(lines::selection(
             "Raw Binary",
             matches!(focus, SecretsFocus::RawBinary),
         ));
-        text.push_line(lines::branch(wallet.raw_binary(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.raw_binary(),
+            Color::LightYellow,
+            false,
+        ));
 
         text.push_line("");
         text.push_line(lines::selection(
             "Fingerprint",
             matches!(focus, SecretsFocus::Fingerprint),
         ));
-        text.push_line(lines::branch(wallet.fingerprint(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.fingerprint(),
+            Color::LightMagenta,
+            false,
+        ));
 
         text.push_line("");
         text.push_line(lines::selection(
             "Checksum",
             matches!(focus, SecretsFocus::Checksum),
         ));
-        text.push_line(lines::branch(wallet.checksum(), true, false));
+        text.push_line(lines::branch(
+            Branch::Last,
+            wallet.checksum(),
+            Color::LightGreen,
+            false,
+        ));
 
         components::render_scrollable_text(
             &text,
@@ -153,11 +201,16 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         if app.generate.result_screen.secrets_page.focused {
             match app.generate.result_screen.secrets_page.focus {
                 SecretsFocus::Mnemonic => {
-                    components::render_qr_code("Mnemonic", &wallet.mnemonic(), inner, frame);
+                    components::render_qr_code(
+                        Line::from("Mnemonic"),
+                        &wallet.mnemonic(),
+                        inner,
+                        frame,
+                    );
                 }
                 SecretsFocus::Passphrase => {
                     components::render_qr_code(
-                        "BIP39 Passphrase",
+                        Line::from("BIP39 Passphrase"),
                         &app.generate.passphrase_screen.text_area.lines().join("\n"),
                         inner,
                         frame,
@@ -165,7 +218,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 }
                 SecretsFocus::BIP32RootKey => {
                     components::render_qr_code(
-                        "BIP32 Root Key",
+                        Line::from("BIP32 Root Key"),
                         &wallet.bip32_root_key(),
                         inner,
                         frame,
@@ -173,7 +226,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 }
                 SecretsFocus::ExtendedPrivKey => {
                     components::render_qr_code(
-                        "Extended Private Key",
+                        Line::from("Extended Private Key"),
                         &wallet.extended_priv_key(*derivation),
                         inner,
                         frame,
@@ -181,26 +234,46 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 }
                 SecretsFocus::ExtendedPubKey => {
                     components::render_qr_code(
-                        "Extended Public Key",
+                        Line::from("Extended Public Key"),
                         &wallet.extended_pub_key(*derivation),
                         inner,
                         frame,
                     );
                 }
                 SecretsFocus::Seed => {
-                    components::render_qr_code("Seed", &wallet.seed(), inner, frame);
+                    components::render_qr_code(Line::from("Seed"), &wallet.seed(), inner, frame);
                 }
                 SecretsFocus::FilteredEntropy => {
-                    components::render_qr_code("Entropy", &wallet.entropy(), inner, frame);
+                    components::render_qr_code(
+                        Line::from("Entropy"),
+                        &wallet.entropy(),
+                        inner,
+                        frame,
+                    );
                 }
                 SecretsFocus::RawBinary => {
-                    components::render_qr_code("Raw Binary", &wallet.raw_binary(), inner, frame);
+                    components::render_qr_code(
+                        Line::from("Raw Binary"),
+                        &wallet.raw_binary(),
+                        inner,
+                        frame,
+                    );
                 }
                 SecretsFocus::Fingerprint => {
-                    components::render_qr_code("Fingerprint", &wallet.fingerprint(), inner, frame);
+                    components::render_qr_code(
+                        Line::from("Fingerprint"),
+                        &wallet.fingerprint(),
+                        inner,
+                        frame,
+                    );
                 }
                 SecretsFocus::Checksum => {
-                    components::render_qr_code("Checksum", &wallet.checksum(), inner, frame);
+                    components::render_qr_code(
+                        Line::from("Checksum"),
+                        &wallet.checksum(),
+                        inner,
+                        frame,
+                    );
                 }
             }
         }

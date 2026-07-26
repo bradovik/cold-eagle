@@ -8,6 +8,13 @@ use crate::{
 pub struct WordsScreen {
     pub list: ListState,
 }
+impl WordsScreen {
+    pub fn new() -> Self {
+        Self {
+            list: ListState::default().with_selected(Some(0)),
+        }
+    }
+}
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
@@ -30,7 +37,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     frame.render_stateful_widget(
         list.block(style::titled_block(
-            "Mnemonic Words",
+            Line::from(" Mnemonic Words "),
             style::default_color(),
         )),
         layout.content,

@@ -1,4 +1,4 @@
-use crate::{app::scroll::ScrollState, interface::style, prelude::*};
+use crate::{PROJECT_VERSION, app::scroll::ScrollState, interface::style, prelude::*};
 use ratatui_textarea::TextArea;
 
 pub struct Instruction {
@@ -13,16 +13,11 @@ pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut F
         }
         spans.push(Span::raw(i[0]).bold().fg(style::instructions_color()));
         spans.push(Span::raw(" "));
-        spans.push(Span::raw(i[1]));
+        spans.push(Span::raw(i[1]).dark_gray());
     }
 
     frame.render_widget(
-        Paragraph::new(
-            format!("{} v{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-                .reset()
-                .dark_gray(),
-        )
-        .right_aligned(),
+        Paragraph::new(PROJECT_VERSION.reset().dark_gray()).right_aligned(),
         area,
     );
     frame.render_widget(
@@ -81,7 +76,12 @@ pub fn render_input<'a>(
     frame.render_widget(&*text_area, area);
 }
 
-pub fn render_qr_code<T: AsRef<str>>(title: &str, content: &T, area: Rect, frame: &mut Frame) {
+pub fn render_qr_code<T: AsRef<str>>(
+    title: Line<'static>,
+    content: &T,
+    area: Rect,
+    frame: &mut Frame,
+) {
     let block = style::titled_block(title, style::default_color())
         .padding(Padding::new(1, 1, 1, 0))
         .border_style(style::default_color());

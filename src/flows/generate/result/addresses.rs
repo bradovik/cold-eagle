@@ -13,10 +13,13 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         wallet::Derivation::ALL.get(app.generate.result_screen.derivation.focus)
     {
         let block = style::focused_titled_block(
-            format!(
-                "Addresses Page - {}",
-                app.generate.result_screen.addresses_page.page_index + 1
-            ),
+            Line::from(vec![
+                Span::from(" Addresses").fg(style::default_color()),
+                Span::raw(" ["),
+                Span::from((app.generate.result_screen.addresses_page.page_index + 1).to_string())
+                    .fg(Color::default()),
+                Span::raw("] "),
+            ]),
             !app.generate.result_screen.addresses_page.focused,
             style::default_color(),
         );
@@ -68,13 +71,14 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 let address = addr.address.to_string();
                 let parts = &address.split_at(&address.len() - 4);
                 Row::new([
-                    Line::from(format!("m/{}", derivation.path(addr.index))).magenta(),
+                    Line::from(format!("m/{}", derivation.path(addr.index)))
+                        .fg(Color::LightMagenta),
                     Line::from(vec![
                         Span::from(parts.0.to_string()),
                         Span::from(parts.1.to_string()).bold(),
                     ]),
-                    Line::from(addr.public_key.to_string()).green(),
-                    Line::from(addr.private_key.to_string()).yellow(),
+                    Line::from(addr.public_key.to_string()).fg(Color::LightGreen),
+                    Line::from(addr.private_key.to_string()).fg(Color::LightYellow),
                 ])
             })
             .collect();
@@ -99,7 +103,10 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 
         if app.generate.result_screen.addresses_page.focused {
             frame.render_widget(
-                style::titled_block("Details", style::default_color()),
+                style::titled_block(
+                    Line::from(" Details ").fg(Color::default()),
+                    style::default_color(),
+                ),
                 details_area,
             );
         }
