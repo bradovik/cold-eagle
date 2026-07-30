@@ -33,7 +33,7 @@ impl HomeState {
                     },
                     Button {
                         icon: Some("/"),
-                        text: "Options",
+                        text: "Settings",
                         color: style::default_color(),
                     },
                 ],
