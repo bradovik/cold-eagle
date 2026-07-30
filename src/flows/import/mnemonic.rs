@@ -39,7 +39,11 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .areas(layout.content);
 
     frame.render_widget(
-        Paragraph::new(notes).block(style::block(Color::DarkGray)),
+        Paragraph::new(notes).block(style::bordered_block(
+            Padding::horizontal(1),
+            Borders::ALL,
+            Color::DarkGray,
+        )),
         notes_area,
     );
 
@@ -56,9 +60,9 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     if app.import.secret_focused {
-        components::render_instructions(&[["Esq", "leave"]], layout.instructions, frame);
+        components::instructions(&[["Esq", "leave"]], layout.instructions, frame);
     } else {
-        components::render_instructions(
+        components::instructions(
             &[
                 ["e", "Edit"],
                 ["Enter", "Continue"],

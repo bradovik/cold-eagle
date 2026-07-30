@@ -44,7 +44,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         &mut app.generate.words_screen.list,
     );
 
-    components::render_instructions(
+    components::instructions(
         &[
             ["↑/↓", "Navigate"],
             ["Enter", "Select"],

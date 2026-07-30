@@ -2,7 +2,7 @@ use crate::prelude::*;
 use ratatui::layout::Layout;
 
 pub fn default_color() -> Color {
-    Color::Yellow
+    Color::Rgb(193, 95, 60)
 }
 pub fn list_color() -> Color {
     Color::default()
@@ -19,25 +19,22 @@ fn border_color(focused: bool) -> Color {
     }
 }
 
-pub fn block(color: Color) -> Block<'static> {
-    Block::bordered()
-        .padding(Padding::horizontal(1))
+pub fn bordered_block(padding: Padding, borders: Borders, color: Color) -> Block<'static> {
+    Block::new()
+        .borders(borders)
+        .padding(padding)
         .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(color))
 }
 
 pub fn titled_block<'a>(title_line: Line<'a>, block_color: Color) -> Block<'a> {
-    block(block_color)
-        .title("")
-        .title("")
-        .title("")
-        .title("")
+    bordered_block(Padding::horizontal(1), Borders::ALL, block_color)
+        .title("----")
         .title(title_line)
-        .title_alignment(Alignment::Left)
 }
 
 pub fn focused_block(focused: bool, color: Color) -> Block<'static> {
-    block(color).border_style(border_color(focused))
+    bordered_block(Padding::horizontal(1), Borders::ALL, color).border_style(border_color(focused))
 }
 
 pub fn focused_titled_block(title: Line<'static>, focused: bool, color: Color) -> Block<'static> {
@@ -45,16 +42,17 @@ pub fn focused_titled_block(title: Line<'static>, focused: bool, color: Color) -
 }
 
 pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
-    List::new(list).highlight_style(Style::default().fg(list_color()).reversed().bold())
+    List::new(list)
+        .highlight_style(Style::default().reversed().bold())
+        .highlight_symbol("> ")
 }
 
 pub fn scrollbar() -> Scrollbar<'static> {
     Scrollbar::new(ScrollbarOrientation::VerticalRight)
-        .thumb_symbol("█")
-        .track_symbol(Some("░"))
-        .track_style(Style::default().fg(Color::DarkGray))
-        .begin_symbol(Some("▴"))
-        .end_symbol(Some("▾"))
+        .thumb_symbol("▐")
+        .track_symbol(None)
+        .begin_symbol(None)
+        .end_symbol(None)
 }
 
 pub struct AppLayout {

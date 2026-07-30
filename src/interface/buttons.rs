@@ -26,7 +26,7 @@ pub fn render(buttons: &ButtonsState, area: Rect, frame: &mut Frame) {
             Color::DarkGray
         };
 
-        let block = style::block(block_color);
+        let block = style::bordered_block(Padding::default(), Borders::ALL, block_color);
 
         frame.render_widget(Paragraph::new(text).centered().block(block), chunks[index]);
     }

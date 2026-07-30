@@ -108,7 +108,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         lines::branch(Branch::Last, "Ex.: A♠ K♥ 7♦ 3♣", Color::default(), false),
     ]);
 
-    components::render_scrollable_text(
+    components::scrollable_text(
         text,
         &mut app.generate.entropy_source_screen.scroll,
         style::titled_block(Line::from(" Entropy Source "), style::default_color()),
@@ -122,7 +122,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         frame,
     );
 
-    components::render_instructions(
+    components::instructions(
         &[
             ["←/→", "Select"],
             ["Enter", "Select"],

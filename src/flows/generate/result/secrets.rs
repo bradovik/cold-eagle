@@ -190,7 +190,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             false,
         ));
 
-        components::render_scrollable_text(
+        components::scrollable_text(
             &text,
             &mut app.generate.result_screen.secrets_page.scroll,
             block,
@@ -278,7 +278,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             }
         }
 
-        components::render_instructions(
+        components::instructions(
             &[
                 ["←/→", "Navigate"],
                 ["Enter", "QR code"],

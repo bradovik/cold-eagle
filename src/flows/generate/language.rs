@@ -35,7 +35,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         &mut app.generate.language_screen.list,
     );
 
-    components::render_instructions(
+    components::instructions(
         &[
             ["↑/↓", "Navigate"],
             ["Enter", "Select"],

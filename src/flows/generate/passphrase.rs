@@ -74,9 +74,9 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     if app.generate.passphrase_screen.focused {
-        components::render_instructions(&[["Esq", "leave"]], layout.instructions, frame);
+        components::instructions(&[["Esq", "leave"]], layout.instructions, frame);
     } else {
-        components::render_instructions(
+        components::instructions(
             &[
                 ["e", "Edit"],
                 ["Enter", "Generate"],

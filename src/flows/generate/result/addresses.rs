@@ -111,7 +111,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             );
         }
 
-        components::render_instructions(
+        components::instructions(
             &[
                 ["↑/↓", "Navigate"],
                 ["←/→", "Switch"],

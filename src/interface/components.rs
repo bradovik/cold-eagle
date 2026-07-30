@@ -1,55 +1,54 @@
-use crate::{PROJECT_VERSION, app::scroll::ScrollState, interface::style, prelude::*};
+use crate::{app::scroll::ScrollState, interface::style, prelude::*};
+use ratatui::symbols;
 use ratatui_textarea::TextArea;
 
 pub struct Instruction {
     pub key: &'static str,
     pub description: &'static str,
 }
-pub fn render_instructions(instructions: &[[&str; 2]], area: Rect, frame: &mut Frame) {
+pub fn instructions(instructions: &[[&str; 2]], layout: Rect, frame: &mut Frame) {
+    let area = Block::new().padding(Padding::horizontal(2)).inner(layout);
     let mut spans = Vec::new();
     for (index, i) in instructions.iter().enumerate() {
         if index > 0 {
-            spans.push(Span::raw(" | ").dark_gray());
+            spans.push(Span::raw(format!(" {} ", symbols::DOT)).dark_gray());
         }
         spans.push(Span::raw(i[0]).bold().fg(style::instructions_color()));
         spans.push(Span::raw(" "));
         spans.push(Span::raw(i[1]).dark_gray());
     }
 
-    frame.render_widget(
-        Paragraph::new(PROJECT_VERSION.reset().dark_gray()).right_aligned(),
-        area,
-    );
-    frame.render_widget(
-        Paragraph::new(Line::from(spans).reset_style()).left_aligned(),
-        area,
-    );
+    frame.render_widget(Line::from(spans), area);
 }
 
-pub fn render_scrollable_text(
+pub fn scrollable_text(
     text: &Text,
     scroll: &mut ScrollState,
     block: Block,
     area: Rect,
     frame: &mut Frame,
 ) {
-    let inner = block.inner(area);
+    let inner_area = block.inner(area);
+    frame.render_widget(block, area);
 
-    let max_scroll = text.lines.len().saturating_sub(inner.height as usize);
+    let [text_area, scrollbar_area] =
+        Layout::horizontal([Constraint::Fill(1), Constraint::Length(1)])
+            .spacing(1)
+            .areas(inner_area);
+
+    let max_scroll = text.lines.len().saturating_sub(inner_area.height as usize);
     scroll.max_offset = max_scroll as u16;
 
     frame.render_widget(
-        Paragraph::new(text.to_owned())
-            .scroll((scroll.offset, 0))
-            .block(block.clone()),
-        area,
+        Paragraph::new(text.to_owned()).scroll((scroll.offset, 0)),
+        text_area,
     );
 
     let mut scrollbar_state = ScrollbarState::default()
         .content_length(max_scroll)
         .position(scroll.offset as usize);
 
-    frame.render_stateful_widget(style::scrollbar(), area, &mut scrollbar_state);
+    frame.render_stateful_widget(style::scrollbar(), scrollbar_area, &mut scrollbar_state);
 }
 
 pub fn render_input<'a>(

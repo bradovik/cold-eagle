@@ -28,7 +28,7 @@ pub fn status<'a>(kind: Status, text: impl Into<Cow<'a, str>>, highlight: bool) 
     };
 
     Line::from(vec![
-        Span::styled(format!("{} |", glyph), Style::new().fg(color).bold()),
+        Span::styled(glyph, Style::new().fg(color).bold()),
         Span::raw(" "),
         Span::styled(text, text_style),
     ])
@@ -45,8 +45,8 @@ pub fn branch<'a>(
     highlight: bool,
 ) -> Line<'a> {
     let glyph = match position {
-        Branch::Middle => "  ├─",
-        Branch::Last => "  └─",
+        Branch::Middle => "├─",
+        Branch::Last => "└─",
     };
     let text_style = if highlight {
         Style::new().bold().fg(color)

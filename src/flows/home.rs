@@ -22,12 +22,12 @@ impl HomeState {
             buttons: ButtonsState {
                 list: vec![
                     Button {
-                        icon: None,
+                        icon: Some("✻"),
                         text: "New Seed",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: None,
+                        icon: Some(">"),
                         text: "Import Seed",
                         color: style::default_color(),
                     },
@@ -54,86 +54,119 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         .constraints([Constraint::Fill(1), Constraint::Length(3)])
         .areas(layout.content);
 
-    let logo_fg = Color::Yellow;
-    let content = Text::from(vec![
-        Line::raw(r#"    ____     _____"#).fg(logo_fg).bold(),
-        Line::raw(r#"   /  \  _.-'_.-' "#).fg(logo_fg).bold(),
-        Line::raw(r#"   \  _\/   _/    "#).fg(logo_fg).bold(),
-        Line::raw(r#" ___)/   __<      "#).fg(logo_fg).bold(),
+    let block = style::titled_block(
         Line::from(vec![
-            Span::raw(r#"<'-;:\_  _\   "#).fg(logo_fg).bold(),
-            Span::raw("Welcome to:"),
+            Span::from(format!(" {}", PROJECT_NAME)),
+            Span::from(format!(" {} ", PROJECT_VERSION)).fg(Color::DarkGray),
         ]),
-        Line::from(vec![
-            Span::raw(r#"    '; \_\    "#).fg(logo_fg).bold(),
-            Span::raw(format!(
-                " {} v{} ",
-                env!("CARGO_PKG_NAME"),
-                env!("CARGO_PKG_VERSION")
-            ))
-            .reversed(),
-        ])
-        .bold(),
-        Line::raw(r#"      >/-,\       "#).fg(logo_fg).bold(),
-        Line::raw(r#"    ""`  |_\      "#).fg(logo_fg).bold(),
-        Line::raw(""),
-        lines::status(
-            Status::Info(Color::default()),
-            "Inspired by the functionalities of Ian Coleman (BIP-39)",
-            false,
-        ),
-        lines::status(
-            Status::Info(Color::default()),
-            "Your mnemonic in multiple languages and derivation path's",
-            false,
-        ),
-        lines::status(
-            Status::Info(Color::default()),
-            "You can use this tool without having to be online",
-            false,
-        ),
-        lines::status(Status::Success, "You only need a terminal :)", false),
-        Line::raw(""),
-        lines::status(Status::Info(Color::Yellow), "Official Repository", true),
-        lines::branch(
-            Branch::Last,
-            "github.com/victorhonos/naked-eagle",
-            Color::default(),
-            false,
-        ),
-        Line::from(""),
-        lines::status(Status::Info(Color::Green), "Libraries", true),
-        lines::branch(
-            Branch::Middle,
-            "bitcoin → https://github.com/rust-bitcoin/rust-bitcoin",
-            Color::LightGreen,
-            false,
-        ),
-        lines::branch(
-            Branch::Last,
-            "bip39 → https://github.com/rust-bitcoin/rust-bip39",
-            Color::LightGreen,
-            false,
-        ),
-    ]);
+        style::default_color(),
+    );
+    let inner_block = block.inner(content_area);
+    frame.render_widget(&block, content_area);
 
-    components::render_scrollable_text(
-        &content,
-        &mut app.home.scroll,
-        style::titled_block(
+    let [left_area, right_area] = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Fill(1), Constraint::Percentage(50)])
+        .areas(inner_block);
+
+    components::scrollable_text(
+        &Text::from(vec![
             Line::from(vec![
-                Span::from(format!(" {}", PROJECT_NAME)),
-                Span::from(format!(" {} ", PROJECT_VERSION)).fg(Color::DarkGray),
+                Span::raw("Welcome to "),
+                Span::raw(format!(" {} ", PROJECT_NAME)).reversed().bold(),
             ]),
-            style::default_color(),
-        ),
-        content_area,
+            Line::raw(r#"    ____     _____"#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"   /  \  _.-'_.-' "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"   \  _\/   _/    "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#" ___)/   __<      "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"<'-;:\_  _\       "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"    '; \_\        "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"      >/-,\       "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(r#"    ""`  |_\      "#)
+                .fg(style::default_color())
+                .bold(),
+            Line::raw(""),
+            lines::status(
+                Status::Info(Color::default()),
+                "Inspired by Ian Coleman (BIP-39)",
+                false,
+            ),
+            lines::status(
+                Status::Info(Color::default()),
+                "Multiple languages and derivation path's",
+                false,
+            ),
+            lines::status(Status::Info(Color::default()), "You can use offline", false),
+            lines::status(Status::Success, "You only need a terminal :)", true),
+        ])
+        .centered(),
+        &mut app.home.scroll,
+        Block::new(),
+        left_area,
         frame,
+    );
+
+    frame.render_widget(
+        Paragraph::new(Text::from(vec![
+            lines::status(
+                Status::Custom("⛓", Color::Yellow),
+                "Official Repository",
+                true,
+            ),
+            lines::branch(
+                Branch::Last,
+                "github.com/victorhonos/naked-eagle",
+                Color::default(),
+                false,
+            ),
+            Line::from(""),
+            lines::status(Status::Info(Color::default()), "Libraries", true),
+            lines::branch(
+                Branch::Middle,
+                "github.com/rust-bitcoin/rust-bitcoin",
+                Color::default(),
+                false,
+            ),
+            lines::branch(
+                Branch::Last,
+                "github.com/rust-bitcoin/rust-bip39",
+                Color::default(),
+                false,
+            ),
+            Line::from(""),
+            lines::status(Status::Custom("$", Color::Green), "Fund development", true),
+            lines::branch(
+                Branch::Last,
+                "bc1q2psc646vxuahqz5cnpvfcur6sf3tqp7n2rj3kp",
+                Color::default(),
+                false,
+            ),
+        ]))
+        .block(style::bordered_block(
+            Padding::horizontal(1),
+            Borders::LEFT,
+            style::default_color(),
+        )),
+        right_area,
     );
 
     buttons::render(&app.home.buttons, buttons_area, frame);
 
-    components::render_instructions(
+    components::instructions(
         &[["←/→", "Navigate"], ["Enter", "Select"], ["q", "Quit"]],
         layout.instructions,
         frame,
