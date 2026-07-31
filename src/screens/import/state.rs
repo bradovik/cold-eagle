@@ -1,4 +1,4 @@
-use crate::{prelude::*, routes::import::ImportScreen, wallet::Wallet};
+use crate::{prelude::*, screens::import::ImportScreen, wallet::Wallet};
 
 pub struct ImportState {
     pub screen: ImportScreen,

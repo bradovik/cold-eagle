@@ -2,13 +2,13 @@ use crate::{
     app::App,
     interface::{components, popups, style},
     prelude::*,
-    routes::generate::{GenerateScreen, GenerateState},
+    screens::generate::{GenerateScreen, GenerateState},
 };
 
-pub struct LanguageScreen {
+pub struct WordsScreen {
     pub list: ListState,
 }
-impl LanguageScreen {
+impl WordsScreen {
     pub fn new() -> Self {
         Self {
             list: ListState::default().with_selected(Some(0)),
@@ -20,19 +20,28 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
     let list = style::list(
-        GenerateState::languages()
+        GenerateState::words()
             .iter()
-            .map(|l| ListItem::from(GenerateState::language_name(*l)))
+            .enumerate()
+            .map(|(i, w)| {
+                let mut text = format!("{} words", w);
+
+                if i == 0 {
+                    text.push_str(" (recommended)");
+                };
+
+                ListItem::from(text)
+            })
             .collect(),
     );
 
     frame.render_stateful_widget(
         list.block(style::titled_block(
-            Line::from(" Mnemonic Language "),
+            Line::from(" Mnemonic Words "),
             style::default_color(),
         )),
         layout.content,
-        &mut app.generate.language_screen.list,
+        &mut app.generate.words_screen.list,
     );
 
     components::instructions(
@@ -49,11 +58,11 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
-        KeyCode::Down | KeyCode::Char('j') => app.generate.language_screen.list.select_next(),
-        KeyCode::Up | KeyCode::Char('k') => app.generate.language_screen.list.select_previous(),
-        KeyCode::Enter => app.generate.screen = GenerateScreen::Passphrase,
+        KeyCode::Down | KeyCode::Char('j') => app.generate.words_screen.list.select_next(),
+        KeyCode::Up | KeyCode::Char('k') => app.generate.words_screen.list.select_previous(),
+        KeyCode::Enter => app.generate.screen = GenerateScreen::Language,
 
-        KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Words,
+        KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::EntropySource,
         KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}
@@ -62,8 +71,8 @@ pub fn key(key_code: KeyCode, app: &mut App) {
 
 pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
     match mouse_kind {
-        MouseEventKind::ScrollDown => app.generate.language_screen.list.select_next(),
-        MouseEventKind::ScrollUp => app.generate.language_screen.list.select_previous(),
+        MouseEventKind::ScrollDown => app.generate.words_screen.list.select_next(),
+        MouseEventKind::ScrollUp => app.generate.words_screen.list.select_previous(),
 
         _ => {}
     }

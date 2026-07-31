@@ -8,7 +8,7 @@ use crate::{
         style,
     },
     prelude::*,
-    routes::generate::{GenerateScreen, result::SecretsFocus},
+    screens::generate::{GenerateScreen, result::SecretsFocus},
     wallet::Wallet,
 };
 

@@ -7,7 +7,7 @@ use crate::{
         style::{self, AppLayout},
     },
     prelude::*,
-    routes::generate::result::SecretsFocus,
+    screens::generate::result::SecretsFocus,
     wallet::Derivation,
 };
 
@@ -134,7 +134,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.seed(),
-            Color::LightYellow,
+            Color::Yellow,
             false,
         ));
 
@@ -146,7 +146,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.entropy(),
-            Color::LightYellow,
+            Color::Yellow,
             false,
         ));
 
@@ -158,7 +158,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.raw_binary(),
-            Color::LightYellow,
+            Color::Yellow,
             false,
         ));
 
@@ -170,7 +170,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.fingerprint(),
-            Color::LightMagenta,
+            Color::Blue,
             false,
         ));
 
@@ -182,7 +182,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.checksum(),
-            Color::LightGreen,
+            Color::Green,
             false,
         ));
 

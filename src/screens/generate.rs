@@ -8,7 +8,7 @@ use crate::{
     app::App,
     helpers,
     prelude::*,
-    routes::generate::{
+    screens::generate::{
         entropy_source::EntropySourceScreen, language::LanguageScreen,
         passphrase::PassphraseScreen, result::ResultScreen, words::WordsScreen,
     },

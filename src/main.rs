@@ -1,5 +1,5 @@
 use color_eyre::eyre::Result;
-use naked_eagle::app::App;
+use naked_eagle::{app::App, screens};
 use ratatui::{
     DefaultTerminal,
     crossterm::{
@@ -22,8 +22,8 @@ fn main() -> Result<()> {
 
 fn run(mut terminal: DefaultTerminal, app: &mut App) -> Result<()> {
     while !app.quit {
-        terminal.draw(|frame| naked_eagle::routes::render(frame, app))?;
-        naked_eagle::routes::update(app)?;
+        terminal.draw(|frame| screens::render(frame, app))?;
+        screens::update(app)?;
     }
 
     Ok(())

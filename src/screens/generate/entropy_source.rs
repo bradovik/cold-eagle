@@ -10,7 +10,7 @@ use crate::{
         style,
     },
     prelude::*,
-    routes::generate::GenerateScreen,
+    screens::generate::GenerateScreen,
 };
 
 #[derive(PartialEq, Clone, Copy)]

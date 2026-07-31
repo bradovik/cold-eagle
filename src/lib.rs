@@ -3,5 +3,5 @@ pub mod prelude;
 
 pub mod app;
 pub mod interface;
-pub mod routes;
+pub mod screens;
 pub mod wallet;

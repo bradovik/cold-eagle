@@ -1,6 +1,6 @@
 use crate::{
     interface::popups::Popup,
-    routes::{generate::GenerateState, home::HomeState, import::state::ImportState},
+    screens::{generate::GenerateState, home::HomeState, import::state::ImportState},
 };
 use arboard::Clipboard;
 

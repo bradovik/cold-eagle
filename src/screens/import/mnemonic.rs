@@ -7,7 +7,7 @@ use crate::{
         popups, style,
     },
     prelude::*,
-    routes::import::ImportScreen,
+    screens::import::ImportScreen,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
