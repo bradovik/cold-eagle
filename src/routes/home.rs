@@ -1,17 +1,18 @@
-use crate::{PROJECT_NAME, PROJECT_VERSION, helpers, prelude::*};
+use crate::app::{PROJECT_NAME, PROJECT_VERSION};
 use crate::{
-    app::{
-        App,
-        buttons::{Button, ButtonsState},
-        scroll::ScrollState,
-    },
+    app::App,
     interface::{
-        buttons, components,
+        buttons,
+        buttons::{Button, ButtonsState},
+        components,
         line::Branch,
         line::{self, Status},
-        popups, style,
+        popups,
+        scroll::ScrollState,
+        style,
     },
 };
+use crate::{helpers, prelude::*};
 
 fn ascii_art<'a>() -> impl Iterator<Item = Line<'a>> {
     const ASCII_ART: &[&str] = &[
@@ -199,6 +200,15 @@ pub fn key(key: KeyEvent, app: &mut App) {
         },
 
         KeyCode::Char('q') => app.popup = popups::quit(),
+
+        _ => {}
+    }
+}
+
+pub fn mouse(mouse: MouseEvent, app: &mut App) {
+    match mouse.kind {
+        MouseEventKind::Down(_) => app.home.scroll.down(),
+        MouseEventKind::Up(_) => app.home.scroll.up(),
 
         _ => {}
     }

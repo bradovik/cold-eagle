@@ -1,21 +1,12 @@
-pub mod buttons;
-pub mod popup;
-pub mod scroll;
-
+use crate::{
+    interface::popups::Popup,
+    routes::{generate::GenerateState, home::HomeState, import::state::ImportState},
+};
 use arboard::Clipboard;
 
+pub const PROJECT_NAME: &str = "Naked Eagle";
+pub const PROJECT_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 pub const ADDRESSES_PER_PAGE: usize = 25;
-
-use crate::routes::{
-    generate::{GenerateScreen, GenerateState},
-    home::HomeState,
-    import::state::ImportState,
-};
-
-pub enum AppAction {
-    LeaveGenerateResult,
-    Quit,
-}
 
 pub enum Route {
     Home,
@@ -29,7 +20,7 @@ pub struct App {
     pub generate: GenerateState,
     pub import: ImportState,
     pub clipboard: Option<Clipboard>,
-    pub popup: Option<popup::Popup>,
+    pub popup: Option<Popup>,
     pub quit: bool,
 }
 
@@ -43,13 +34,6 @@ impl App {
             clipboard: Clipboard::new().ok(),
             popup: None,
             quit: false,
-        }
-    }
-
-    pub fn execute(action: AppAction, app: &mut App) {
-        match action {
-            AppAction::LeaveGenerateResult => app.generate.screen = GenerateScreen::Passphrase,
-            AppAction::Quit => app.quit = true,
         }
     }
 }

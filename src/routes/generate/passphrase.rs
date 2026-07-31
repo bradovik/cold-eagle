@@ -1,13 +1,11 @@
 use crate::{
-    app::{
-        App,
-        popup::{Popup, PopupKind},
-    },
+    app::App,
     helpers,
     interface::{
         components,
         line::{self, Status},
-        popups, style,
+        popups::{self, Popup, PopupKind},
+        style,
     },
     prelude::*,
     routes::generate::{GenerateScreen, result::SecretsFocus},
@@ -143,11 +141,7 @@ pub fn key(key: KeyEvent, app: &mut App) {
                 ) {
                     Ok(w) => app.generate.wallet = Some(w),
                     Err(err) => {
-                        app.popup = Some(Popup {
-                            kind: PopupKind::Error,
-                            message: err.to_string(),
-                            action: None,
-                        });
+                        app.popup = Some(Popup::default(PopupKind::Error, err.to_string()));
                     }
                 }
 

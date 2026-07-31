@@ -3,7 +3,8 @@ use ratatui::widgets::{Row, Table};
 use crate::{
     app::{ADDRESSES_PER_PAGE, App},
     interface::{
-        components, popups,
+        components,
+        popups::{Popup, PopupKind},
         style::{self, AppLayout},
     },
     prelude::*,
@@ -64,41 +65,40 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             .max()
             .unwrap_or(0) as u16;
 
-        let header = Row::new(["Derivation", "Address", "Public Key", "Private Key"])
-            .style(Style::new().dark_gray());
-
         let rows: Vec<Row<'_>> = addresses
             .iter()
             .map(|addr| {
                 let address = addr.address.to_string();
                 let parts = &address.split_at(&address.len() - 4);
                 Row::new([
-                    Line::from(format!("m/{}", derivation.path(addr.index)))
-                        .fg(Color::LightMagenta),
+                    Line::from(format!("m/{}", derivation.path(addr.index))).fg(Color::Blue),
                     Line::from(vec![
                         Span::from(parts.0.to_string()),
                         Span::from(parts.1.to_string()).bold(),
                     ]),
-                    Line::from(addr.public_key.to_string()).fg(Color::LightGreen),
-                    Line::from(addr.private_key.to_string()).fg(Color::LightYellow),
+                    Line::from(addr.public_key.to_string()).fg(Color::Green),
+                    Line::from(addr.private_key.to_string()).fg(Color::Yellow),
                 ])
             })
             .collect();
 
-        let table = Table::new(
-            rows,
-            [
-                Constraint::Length(derivation_width),
-                Constraint::Length(address_width),
-                Constraint::Fill(1),
-                Constraint::Fill(1),
-            ],
-        )
-        .header(header)
-        .row_highlight_style(Style::default().fg(style::list_color()).reversed().bold());
-
         frame.render_stateful_widget(
-            table,
+            Table::new(
+                rows,
+                [
+                    Constraint::Length(derivation_width),
+                    Constraint::Length(address_width),
+                    Constraint::Fill(1),
+                    Constraint::Fill(1),
+                ],
+            )
+            .header(Row::new([
+                "Derivation",
+                "Address",
+                "Public Key",
+                "Private Key",
+            ]))
+            .row_highlight_style(Style::default().fg(style::list_color()).reversed().bold()),
             address_area,
             &mut app.generate.result_screen.addresses_page.table,
         );
@@ -188,11 +188,31 @@ pub fn key(key_code: KeyCode, app: &mut App) {
                             .unwrap()
                             .set_text(&addr.address.to_string())
                             .unwrap();
-                        app.popup = popups::copied();
+                        app.popup =
+                            Some(Popup::default(PopupKind::Success, "Copied to clipboard!"));
                     };
                 };
             }
         }
+
+        _ => {}
+    }
+}
+
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
+    match mouse_kind {
+        MouseEventKind::ScrollDown => app
+            .generate
+            .result_screen
+            .addresses_page
+            .table
+            .select_next(),
+        MouseEventKind::ScrollUp => app
+            .generate
+            .result_screen
+            .addresses_page
+            .table
+            .select_previous(),
 
         _ => {}
     }

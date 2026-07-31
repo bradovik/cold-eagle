@@ -1,11 +1,49 @@
-use crate::{
-    app::{
-        AppAction,
-        popup::{Popup, PopupKind},
-    },
-    interface::style,
-    prelude::*,
-};
+use crate::{interface::style, prelude::*};
+
+pub enum PopupKind {
+    Info,
+    Success,
+    Warning,
+    Error,
+}
+
+impl PopupKind {
+    pub fn title_and_color(&self) -> (&str, Color) {
+        match self {
+            Self::Info => ("Information", Color::White),
+            Self::Success => ("Success", Color::Green),
+            Self::Warning => ("Warning", Color::Yellow),
+            Self::Error => ("Error", Color::Red),
+        }
+    }
+}
+
+pub struct Popup {
+    pub kind: PopupKind,
+    pub message: String,
+    pub on_confirm: Option<Box<dyn FnOnce(&mut App)>>,
+}
+impl Popup {
+    pub fn default(kind: PopupKind, message: impl Into<String>) -> Self {
+        Self {
+            kind,
+            message: message.into(),
+            on_confirm: None,
+        }
+    }
+
+    pub fn confirm(
+        kind: PopupKind,
+        message: impl Into<String>,
+        on_confirm: impl FnOnce(&mut App) + 'static,
+    ) -> Self {
+        Self {
+            kind,
+            message: message.into(),
+            on_confirm: Some(Box::new(on_confirm)),
+        }
+    }
+}
 
 pub fn instructions_line(has_action: bool) -> Line<'static> {
     let mut spans = vec![
@@ -25,28 +63,12 @@ pub fn instructions_line(has_action: bool) -> Line<'static> {
     Line::from(spans).italic()
 }
 
-pub fn copied() -> Option<Popup> {
-    Some(Popup {
-        kind: PopupKind::Success,
-        message: String::from("Copied to clipboard!"),
-        action: None,
-    })
-}
-
-pub fn leave_with_warning(action: AppAction) -> Option<Popup> {
-    Some(Popup {
-        kind: PopupKind::Warning,
-        message: String::from("Data loss if you back. Proceed?"),
-        action: Some(action),
-    })
-}
-
 pub fn quit() -> Option<Popup> {
-    Some(Popup {
-        kind: PopupKind::Info,
-        message: String::from("Do you want to leave the program?"),
-        action: Some(AppAction::Quit),
-    })
+    Some(Popup::confirm(
+        PopupKind::Info,
+        "Do you want to leave the program?",
+        |app| app.quit = true,
+    ))
 }
 
 pub fn render(frame: &mut Frame, popup_ref: &Popup) {
@@ -56,7 +78,7 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
 
     let content = Text::from(vec![
         Line::from(popup_ref.message.as_str()).fg(color).bold(),
-        instructions_line(popup_ref.action.is_some()),
+        instructions_line(popup_ref.on_confirm.is_some()),
     ]);
 
     let width = content
@@ -69,7 +91,7 @@ pub fn render(frame: &mut Frame, popup_ref: &Popup) {
     let height = content.height() as u16 + 2;
 
     let area = centered_rect(width, height, frame.area());
-    let block = style::titled_block(Line::from(title), color);
+    let block = style::titled_block(Line::from(format!(" {} ", title)), color);
 
     frame.render_widget(Clear, area);
     frame.render_widget(Paragraph::new(content).block(block), area);

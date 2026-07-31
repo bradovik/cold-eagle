@@ -1,5 +1,11 @@
-use crate::{app::scroll::ScrollState, interface::style, prelude::*};
-use ratatui::{symbols, widgets::ScrollbarState};
+use crate::{
+    interface::{
+        scroll::{self, ScrollState},
+        style,
+    },
+    prelude::*,
+};
+use ratatui::symbols;
 use ratatui_textarea::TextArea;
 
 pub struct Instruction {
@@ -31,24 +37,16 @@ pub fn scrollable_text(
     let inner_area = block.inner(area);
     frame.render_widget(block, area);
 
-    let [text_area, scrollbar_area] =
-        Layout::horizontal([Constraint::Fill(1), Constraint::Length(1)])
-            .spacing(1)
-            .areas(inner_area);
+    let (text_area, scrollbar_area) = scroll::split_layout(inner_area);
 
-    let max_scroll = text.lines.len().saturating_sub(inner_area.height as usize);
-    scroll.max_offset = max_scroll as u16;
+    scroll.max_offset = text.lines.len().saturating_sub(inner_area.height as usize) as u16;
 
     frame.render_widget(
         Paragraph::new(text.to_owned()).scroll((scroll.offset, 0)),
         text_area,
     );
 
-    let mut scrollbar_state = ScrollbarState::default()
-        .content_length(max_scroll)
-        .position(scroll.offset as usize);
-
-    frame.render_stateful_widget(style::scrollbar(), scrollbar_area, &mut scrollbar_state);
+    scroll::render(scroll, scrollbar_area, frame);
 }
 
 pub fn render_input<'a>(

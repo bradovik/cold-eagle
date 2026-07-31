@@ -29,3 +29,9 @@ pub fn key(key: KeyEvent, app: &mut App) {
         _ => {}
     }
 }
+
+pub fn mouse(mouse: MouseEvent, _app: &mut App) {
+    match mouse.kind {
+        _ => {}
+    }
+}

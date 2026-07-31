@@ -117,3 +117,13 @@ pub fn key(key: KeyEvent, app: &mut App) {
         GenerateScreen::Result => result::key(key_code, app),
     }
 }
+
+pub fn mouse(mouse: MouseEvent, app: &mut App) {
+    match app.generate.screen {
+        GenerateScreen::EntropySource => entropy_source::mouse(mouse.kind, app),
+        GenerateScreen::Words => words::mouse(mouse.kind, app),
+        GenerateScreen::Language => language::mouse(mouse.kind, app),
+        GenerateScreen::Passphrase => {}
+        GenerateScreen::Result => result::mouse(mouse.kind, app),
+    }
+}

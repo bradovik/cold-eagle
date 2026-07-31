@@ -68,3 +68,12 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         _ => {}
     }
 }
+
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
+    match mouse_kind {
+        MouseEventKind::ScrollDown => app.generate.words_screen.list.select_next(),
+        MouseEventKind::ScrollUp => app.generate.words_screen.list.select_previous(),
+
+        _ => {}
+    }
+}

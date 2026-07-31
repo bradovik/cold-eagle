@@ -3,7 +3,7 @@ use crate::{
     interface::{
         components,
         line::{self, Branch},
-        popups,
+        popups::{Popup, PopupKind},
         style::{self, AppLayout},
     },
     prelude::*,
@@ -24,24 +24,23 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 
         let words: Vec<_> = wallet.bip39_mnemonic.words().collect();
         let mid = words.len().div_ceil(2);
-        let mut text = Text::default();
-
         let focus = &app.generate.result_screen.secrets_page.focus;
 
+        let mut text = Text::default();
         text.push_line(line::selection(
             "Mnemonic",
             matches!(focus, SecretsFocus::Mnemonic),
         ));
         for i in 0..mid {
             let mut spans = vec![Span::raw(format!(
-                "{:02}. {:<width$}",
+                "{:>2}. {:<width$}",
                 i + 1,
                 words[i],
                 width = words.iter().map(|w| w.len()).max().unwrap_or(0) + 1
             ))];
 
             if let Some(right) = words.get(i + mid) {
-                spans.push(Span::raw(format!("{:02}. {}", i + mid + 1, right)));
+                spans.push(Span::raw(format!("{:>2}. {}", i + mid + 1, right)));
             }
 
             text.push_line(line::branch(
@@ -51,7 +50,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                     Branch::Middle
                 },
                 Line::from(spans).to_string(),
-                Color::LightYellow,
+                Color::Yellow,
                 false,
             ))
         }
@@ -83,7 +82,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                         Branch::Middle
                     },
                     line,
-                    Color::LightYellow,
+                    Color::Red,
                     false,
                 ));
             }
@@ -102,7 +101,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.bip32_root_key(),
-            Color::LightYellow,
+            Color::Yellow,
             false,
         ));
 
@@ -114,7 +113,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.extended_priv_key(*derivation),
-            Color::LightYellow,
+            Color::Yellow,
             false,
         ));
 
@@ -126,7 +125,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.extended_pub_key(*derivation),
-            Color::LightBlue,
+            Color::Blue,
             false,
         ));
 
@@ -330,9 +329,18 @@ pub fn key(key_code: KeyCode, app: &mut App) {
                 };
 
                 app.clipboard.as_mut().unwrap().set_text(text).unwrap();
-                app.popup = popups::copied();
+                app.popup = Some(Popup::default(PopupKind::Success, "Copied to clipboard!"));
             }
         }
+
+        _ => {}
+    }
+}
+
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
+    match mouse_kind {
+        MouseEventKind::ScrollDown => app.generate.result_screen.secrets_page.scroll.down(),
+        MouseEventKind::ScrollUp => app.generate.result_screen.secrets_page.scroll.up(),
 
         _ => {}
     }

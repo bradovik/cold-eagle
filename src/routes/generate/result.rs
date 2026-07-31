@@ -4,12 +4,14 @@ pub mod secrets;
 use ratatui::widgets::TableState;
 
 use crate::{
-    app::{
-        App, AppAction,
+    app::App,
+    interface::{
+        buttons,
         buttons::{Button, ButtonsState},
+        popups::{self, Popup},
         scroll::ScrollState,
+        style,
     },
-    interface::{buttons, popups, style},
     prelude::*,
     wallet::Derivation,
 };
@@ -173,7 +175,11 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         KeyCode::Tab | KeyCode::Char('l') => app.generate.result_screen.pages.next(),
 
         KeyCode::Esc | KeyCode::Char('b') => {
-            app.popup = popups::leave_with_warning(AppAction::LeaveGenerateResult)
+            app.popup = Some(Popup::confirm(
+                popups::PopupKind::Warning,
+                "Data loss if you back. Proceed?!",
+                |app| app.generate.screen = super::GenerateScreen::Passphrase,
+            ))
         }
         KeyCode::Char('q') => app.popup = popups::quit(),
 
@@ -182,5 +188,14 @@ pub fn key(key_code: KeyCode, app: &mut App) {
             1 => addresses::key(key_code, app),
             _ => {}
         },
+    }
+}
+
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
+    match app.generate.result_screen.pages.focus {
+        0 => secrets::mouse(mouse_kind, app),
+        1 => addresses::mouse(mouse_kind, app),
+
+        _ => {}
     }
 }

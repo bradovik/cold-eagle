@@ -1,13 +1,13 @@
 use crate::{
-    app::{
-        App,
-        buttons::{Button, ButtonsState},
-        scroll::ScrollState,
-    },
+    app::App,
     interface::{
-        buttons, components,
+        buttons,
+        buttons::{Button, ButtonsState},
+        components,
         line::{self, Branch, Status},
-        popups, style,
+        popups,
+        scroll::ScrollState,
+        style,
     },
     prelude::*,
     routes::generate::GenerateScreen,
@@ -83,15 +83,15 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         Layout::vertical([Constraint::Fill(0), Constraint::Length(3)]).areas(layout.content);
 
     let text = &Text::from(vec![
-        line::status(Status::Custom("⤮", Color::default()), "Random", true),
+        line::status(Status::Info(style::default_color()), "Random", true),
         line::branch(Branch::Last, "Generate randomly", Color::default(), false),
         Line::raw(""),
-        line::status(Status::Custom("⊶", Color::Green), "Binary", true),
-        line::branch(Branch::Middle, "[0/1]", Color::LightGreen, false),
+        line::status(Status::Info(style::default_color()), "Binary", true),
+        line::branch(Branch::Middle, "[0/1]", style::default_color(), false),
         line::branch(Branch::Last, "Ex.: 101010011", Color::default(), false),
         Line::raw(""),
-        line::status(Status::Custom("⚄", Color::Blue), "Dice", true),
-        line::branch(Branch::Middle, "[1/6]", Color::LightBlue, false),
+        line::status(Status::Info(style::default_color()), "Dice", true),
+        line::branch(Branch::Middle, "[1/6]", style::default_color(), false),
         line::branch(
             Branch::Last,
             "Ex.: ⚅ ⚁ ⚄ ⚂ ⚄ ⚅ ⚂ ⚃",
@@ -99,12 +99,17 @@ pub fn render(app: &mut App, frame: &mut Frame) {
             false,
         ),
         Line::raw(""),
-        line::status(Status::Custom("⛓", Color::Yellow), "Hex", true),
-        line::branch(Branch::Middle, "[0-9A-F]", Color::LightYellow, false),
+        line::status(Status::Info(style::default_color()), "Hex", true),
+        line::branch(Branch::Middle, "[0-9A-F]", style::default_color(), false),
         line::branch(Branch::Last, "Ex.: 4187a8bfd9", Color::default(), false),
         Line::raw(""),
-        line::status(Status::Custom("♣", Color::Blue), "Card", true),
-        line::branch(Branch::Middle, "[A-K][♠ ♥ ♦ ♣]", Color::LightBlue, false),
+        line::status(Status::Info(style::default_color()), "Card", true),
+        line::branch(
+            Branch::Middle,
+            "[A-K][♠ ♥ ♦ ♣]",
+            style::default_color(),
+            false,
+        ),
         line::branch(Branch::Last, "Ex.: A♠ K♥ 7♦ 3♣", Color::default(), false),
     ]);
 
@@ -136,6 +141,9 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
 pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
+        KeyCode::Down | KeyCode::Char('j') => app.generate.entropy_source_screen.scroll.down(),
+        KeyCode::Up | KeyCode::Char('k') => app.generate.entropy_source_screen.scroll.up(),
+
         KeyCode::Right | KeyCode::Char('l') => app.generate.entropy_source_screen.buttons.next(),
         KeyCode::Left | KeyCode::Char('h') => app.generate.entropy_source_screen.buttons.previous(),
         KeyCode::Enter => app.generate.screen = GenerateScreen::Words,
@@ -147,4 +155,11 @@ pub fn key(key_code: KeyCode, app: &mut App) {
     }
 }
 
-pub fn mouse(_mouse_kind: MouseEventKind, _app: &mut App) {}
+pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
+    match mouse_kind {
+        MouseEventKind::ScrollDown => app.generate.entropy_source_screen.scroll.down(),
+        MouseEventKind::ScrollUp => app.generate.entropy_source_screen.scroll.up(),
+
+        _ => {}
+    }
+}
