@@ -41,27 +41,27 @@ impl EntropySourceScreen {
             buttons: ButtonsState {
                 list: vec![
                     Button {
-                        icon: None,
+                        icon: Some("✻"),
                         text: "Random",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: None,
+                        icon: Some("⚭"),
                         text: "Binary",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: None,
+                        icon: Some("⊡"),
                         text: "Dice",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: None,
+                        icon: Some("⛓"),
                         text: "Hex",
                         color: style::default_color(),
                     },
                     Button {
-                        icon: None,
+                        icon: Some("♣"),
                         text: "Card",
                         color: style::default_color(),
                     },
