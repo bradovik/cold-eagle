@@ -1,3 +1,5 @@
+use ratatui::widgets::{Row, Table};
+
 use crate::{
     app::{ADDRESSES_PER_PAGE, App},
     interface::{
@@ -193,16 +195,5 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         }
 
         _ => {}
-    }
-}
-
-pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
-    let page = &mut app.generate.result_screen.addresses_page;
-    if page.focused {
-        match mouse_kind {
-            MouseEventKind::ScrollDown => page.focused_scroll.down(),
-            MouseEventKind::ScrollUp => page.focused_scroll.up(),
-            _ => {}
-        }
     }
 }

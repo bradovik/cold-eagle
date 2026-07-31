@@ -1,5 +1,4 @@
 pub mod derivation;
-
 pub use derivation::Derivation;
 
 use bip39::{Language, Mnemonic};

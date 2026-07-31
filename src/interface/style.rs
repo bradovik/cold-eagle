@@ -1,5 +1,8 @@
 use crate::prelude::*;
-use ratatui::layout::Layout;
+use ratatui::{
+    layout::Layout,
+    widgets::{Scrollbar, ScrollbarOrientation},
+};
 
 pub fn default_color() -> Color {
     Color::Indexed(208)

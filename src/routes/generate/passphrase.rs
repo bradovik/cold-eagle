@@ -3,14 +3,14 @@ use crate::{
         App,
         popup::{Popup, PopupKind},
     },
-    flows::generate::{GenerateScreen, result::SecretsFocus},
     helpers,
     interface::{
         components,
-        lines::{self, Status},
+        line::{self, Status},
         popups, style,
     },
     prelude::*,
+    routes::generate::{GenerateScreen, result::SecretsFocus},
     wallet::Wallet,
 };
 
@@ -31,17 +31,17 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
     let notes = Text::from(vec![
-        lines::status(
+        line::status(
             Status::Info(Color::default()),
             "Uppercase, lowercase and spaces are significant",
             false,
         ),
-        lines::status(
+        line::status(
             Status::Info(Color::default()),
             "A different passphrase generates different addresses",
             false,
         ),
-        lines::status(
+        line::status(
             Status::Info(Color::Yellow),
             "Without the exact passphrase, the wallet cannot be recovered",
             false,

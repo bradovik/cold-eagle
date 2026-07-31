@@ -6,12 +6,12 @@ pub mod words;
 
 use crate::{
     app::App,
-    flows::generate::{
+    helpers,
+    prelude::*,
+    routes::generate::{
         entropy_source::EntropySourceScreen, language::LanguageScreen,
         passphrase::PassphraseScreen, result::ResultScreen, words::WordsScreen,
     },
-    helpers,
-    prelude::*,
     wallet::Wallet,
 };
 
@@ -115,12 +115,5 @@ pub fn key(key: KeyEvent, app: &mut App) {
         GenerateScreen::Language => language::key(key_code, app),
         GenerateScreen::Passphrase => passphrase::key(key, app),
         GenerateScreen::Result => result::key(key_code, app),
-    }
-}
-
-pub fn mouse(mouse: MouseEvent, app: &mut App) {
-    match &app.generate.screen {
-        GenerateScreen::Result => result::mouse(mouse.kind, app),
-        _ => {}
     }
 }

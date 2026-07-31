@@ -2,19 +2,14 @@ pub mod generate;
 pub mod home;
 pub mod import;
 
-use crate::{
-    app::{App, Flow},
-    interface::popups,
-    prelude::*,
-};
-
+use crate::prelude::*;
 use color_eyre::eyre::{Ok, Result};
 
 pub fn render(frame: &mut Frame, app: &mut App) {
     match app.current_flow {
-        Flow::Home => home::render(frame, app),
-        Flow::Generate => generate::render(frame, &mut *app),
-        Flow::Import => import::render(frame, &mut *app),
+        Route::Home => home::render(frame, app),
+        Route::Generate => generate::render(frame, &mut *app),
+        Route::Import => import::render(frame, &mut *app),
     }
 
     if let Some(popup) = &app.popup {
@@ -39,17 +34,12 @@ pub fn update(app: &mut App) -> Result<()> {
             }
 
             match app.current_flow {
-                Flow::Home => home::key(key, app),
-                Flow::Generate => generate::key(key, app),
-                Flow::Import => import::key(key, app),
+                Route::Home => home::key(key, app),
+                Route::Generate => generate::key(key, app),
+                Route::Import => import::key(key, app),
             }
         }
 
-        Event::Mouse(mouse) => match app.current_flow {
-            Flow::Home => home::mouse(app, mouse),
-            Flow::Generate => generate::mouse(mouse, app),
-            _ => {}
-        },
         _ => {}
     }
 

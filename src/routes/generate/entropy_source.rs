@@ -1,16 +1,16 @@
 use crate::{
     app::{
-        App, Flow,
+        App,
         buttons::{Button, ButtonsState},
         scroll::ScrollState,
     },
-    flows::generate::GenerateScreen,
     interface::{
         buttons, components,
-        lines::{self, Branch, Status},
+        line::{self, Branch, Status},
         popups, style,
     },
     prelude::*,
+    routes::generate::GenerateScreen,
 };
 
 #[derive(PartialEq, Clone, Copy)]
@@ -83,29 +83,29 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         Layout::vertical([Constraint::Fill(0), Constraint::Length(3)]).areas(layout.content);
 
     let text = &Text::from(vec![
-        lines::status(Status::Custom("⤮", Color::default()), "Random", true),
-        lines::branch(Branch::Last, "Generate randomly", Color::default(), false),
+        line::status(Status::Custom("⤮", Color::default()), "Random", true),
+        line::branch(Branch::Last, "Generate randomly", Color::default(), false),
         Line::raw(""),
-        lines::status(Status::Custom("⊶", Color::Green), "Binary", true),
-        lines::branch(Branch::Middle, "[0/1]", Color::LightGreen, false),
-        lines::branch(Branch::Last, "Ex.: 101010011", Color::default(), false),
+        line::status(Status::Custom("⊶", Color::Green), "Binary", true),
+        line::branch(Branch::Middle, "[0/1]", Color::LightGreen, false),
+        line::branch(Branch::Last, "Ex.: 101010011", Color::default(), false),
         Line::raw(""),
-        lines::status(Status::Custom("⚄", Color::Blue), "Dice", true),
-        lines::branch(Branch::Middle, "[1/6]", Color::LightBlue, false),
-        lines::branch(
+        line::status(Status::Custom("⚄", Color::Blue), "Dice", true),
+        line::branch(Branch::Middle, "[1/6]", Color::LightBlue, false),
+        line::branch(
             Branch::Last,
             "Ex.: ⚅ ⚁ ⚄ ⚂ ⚄ ⚅ ⚂ ⚃",
             Color::default(),
             false,
         ),
         Line::raw(""),
-        lines::status(Status::Custom("⛓", Color::Yellow), "Hex", true),
-        lines::branch(Branch::Middle, "[0-9A-F]", Color::LightYellow, false),
-        lines::branch(Branch::Last, "Ex.: 4187a8bfd9", Color::default(), false),
+        line::status(Status::Custom("⛓", Color::Yellow), "Hex", true),
+        line::branch(Branch::Middle, "[0-9A-F]", Color::LightYellow, false),
+        line::branch(Branch::Last, "Ex.: 4187a8bfd9", Color::default(), false),
         Line::raw(""),
-        lines::status(Status::Custom("♣", Color::Blue), "Card", true),
-        lines::branch(Branch::Middle, "[A-K][♠ ♥ ♦ ♣]", Color::LightBlue, false),
-        lines::branch(Branch::Last, "Ex.: A♠ K♥ 7♦ 3♣", Color::default(), false),
+        line::status(Status::Custom("♣", Color::Blue), "Card", true),
+        line::branch(Branch::Middle, "[A-K][♠ ♥ ♦ ♣]", Color::LightBlue, false),
+        line::branch(Branch::Last, "Ex.: A♠ K♥ 7♦ 3♣", Color::default(), false),
     ]);
 
     components::scrollable_text(
@@ -140,7 +140,7 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         KeyCode::Left | KeyCode::Char('h') => app.generate.entropy_source_screen.buttons.previous(),
         KeyCode::Enter => app.generate.screen = GenerateScreen::Words,
 
-        KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
+        KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Route::Home,
         KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}

@@ -1,30 +1,30 @@
 use crate::{
-    app::{App, Flow},
-    flows::import::ImportScreen,
+    app::App,
     helpers,
     interface::{
         components,
-        lines::{self, Status},
+        line::{self, Status},
         popups, style,
     },
     prelude::*,
+    routes::import::ImportScreen,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
     let notes = Text::from(vec![
-        lines::status(
+        line::status(
             Status::Info(Color::Yellow),
             "Uppercase, lowercase and spaces are significant",
             false,
         ),
-        lines::status(
+        line::status(
             Status::Info(Color::Yellow),
             "A different passphrase generates different addresses",
             false,
         ),
-        lines::status(
+        line::status(
             Status::Error,
             "Without the exact passphrase, the wallet cannot be recovered",
             false,
@@ -122,7 +122,7 @@ pub fn key(key: KeyEvent, app: &mut App) {
 
             KeyCode::Enter => app.import.screen = ImportScreen::Passphrase,
 
-            KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Flow::Home,
+            KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Route::Home,
             KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}

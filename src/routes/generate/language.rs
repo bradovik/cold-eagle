@@ -1,8 +1,8 @@
 use crate::{
     app::App,
-    flows::generate::{GenerateScreen, GenerateState},
     interface::{components, popups, style},
     prelude::*,
+    routes::generate::{GenerateScreen, GenerateState},
 };
 
 pub struct LanguageScreen {

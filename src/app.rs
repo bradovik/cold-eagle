@@ -6,7 +6,7 @@ use arboard::Clipboard;
 
 pub const ADDRESSES_PER_PAGE: usize = 25;
 
-use crate::flows::{
+use crate::routes::{
     generate::{GenerateScreen, GenerateState},
     home::HomeState,
     import::state::ImportState,
@@ -17,14 +17,14 @@ pub enum AppAction {
     Quit,
 }
 
-pub enum Flow {
+pub enum Route {
     Home,
     Generate,
     Import,
 }
 
 pub struct App {
-    pub current_flow: Flow,
+    pub current_flow: Route,
     pub home: HomeState,
     pub generate: GenerateState,
     pub import: ImportState,
@@ -36,7 +36,7 @@ pub struct App {
 impl App {
     pub fn new() -> Self {
         Self {
-            current_flow: Flow::Home,
+            current_flow: Route::Home,
             home: HomeState::new(),
             generate: GenerateState::new(),
             import: ImportState::new(),

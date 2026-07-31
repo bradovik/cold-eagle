@@ -13,8 +13,8 @@ fn main() -> Result<()> {
 
 fn run(mut terminal: DefaultTerminal, app: &mut App) -> Result<()> {
     while !app.quit {
-        terminal.draw(|frame| naked_eagle::flows::render(frame, app))?;
-        naked_eagle::flows::update(app)?;
+        terminal.draw(|frame| naked_eagle::routes::render(frame, app))?;
+        naked_eagle::routes::update(app)?;
     }
 
     Ok(())

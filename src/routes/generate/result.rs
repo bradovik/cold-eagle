@@ -1,6 +1,8 @@
 pub mod addresses;
 pub mod secrets;
 
+use ratatui::widgets::TableState;
+
 use crate::{
     app::{
         App, AppAction,
@@ -180,13 +182,5 @@ pub fn key(key_code: KeyCode, app: &mut App) {
             1 => addresses::key(key_code, app),
             _ => {}
         },
-    }
-}
-
-pub fn mouse(mouse_kind: MouseEventKind, app: &mut App) {
-    match app.generate.result_screen.pages.focus {
-        0 => secrets::mouse(mouse_kind, app),
-        1 => addresses::mouse(mouse_kind, app),
-        _ => {}
     }
 }

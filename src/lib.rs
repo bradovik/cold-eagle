@@ -2,8 +2,8 @@ pub mod helpers;
 pub mod prelude;
 
 pub mod app;
-pub mod flows;
 pub mod interface;
+pub mod routes;
 pub mod wallet;
 
 pub const PROJECT_NAME: &str = "Naked Eagle";

@@ -1,5 +1,5 @@
 use crate::{app::scroll::ScrollState, interface::style, prelude::*};
-use ratatui::symbols;
+use ratatui::{symbols, widgets::ScrollbarState};
 use ratatui_textarea::TextArea;
 
 pub struct Instruction {
