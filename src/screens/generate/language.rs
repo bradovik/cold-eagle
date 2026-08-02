@@ -4,6 +4,27 @@ use crate::{
     screens::generate::GenerateState,
 };
 
+pub type Language = bip39::Language;
+pub trait LanguageExt {
+    fn as_str(&self) -> &'static str;
+}
+impl LanguageExt for Language {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Language::English => "English (recommended)",
+            Language::SimplifiedChinese => "中文(简体)",
+            Language::TraditionalChinese => "中文(繁體)",
+            Language::Czech => "Čeština",
+            Language::French => "Français",
+            Language::Italian => "Italiano",
+            Language::Japanese => "日本語",
+            Language::Korean => "한국어",
+            Language::Portuguese => "Português",
+            Language::Spanish => "Español",
+        }
+    }
+}
+
 pub struct LanguageScreen {
     pub list: ListState,
 }
@@ -18,15 +39,14 @@ impl LanguageScreen {
 pub fn render(app: &mut App, frame: &mut Frame) {
     let layout = style::layout(frame);
 
-    let list = style::list(
-        GenerateState::languages()
-            .iter()
-            .map(|l| ListItem::from(GenerateState::language_name(*l)))
-            .collect(),
-    );
-
     frame.render_stateful_widget(
-        list.block(style::titled_block(
+        style::list(
+            GenerateState::languages()
+                .iter()
+                .map(|l| ListItem::from(l.as_str()))
+                .collect(),
+        )
+        .block(style::titled_block(
             Line::from("Mnemonic Language"),
             style::default_color(),
         )),

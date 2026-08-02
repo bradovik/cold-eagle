@@ -48,29 +48,6 @@ impl GenerateState {
     pub fn languages() -> &'static [bip39::Language] {
         &bip39::Language::ALL
     }
-    pub fn language_name(language: bip39::Language) -> &'static str {
-        match language {
-            bip39::Language::English => "English (recommended)",
-            bip39::Language::SimplifiedChinese => "中文(简体)",
-            bip39::Language::TraditionalChinese => "中文(繁體)",
-            bip39::Language::Czech => "Čeština",
-            bip39::Language::French => "Français",
-            bip39::Language::Italian => "Italiano",
-            bip39::Language::Japanese => "日本語",
-            bip39::Language::Korean => "한국어",
-            bip39::Language::Portuguese => "Português",
-            bip39::Language::Spanish => "Español",
-        }
-    }
-
-    pub fn selected_language(&self) -> bip39::Language {
-        self.language_screen
-            .list
-            .selected()
-            .and_then(|i| Self::languages().get(i))
-            .cloned()
-            .unwrap_or(bip39::Language::English)
-    }
 }
 
 #[derive(PartialEq, Clone, Copy)]
@@ -102,7 +79,7 @@ impl GenerateScreen {
 }
 
 pub fn render(frame: &mut Frame, app: &mut App) {
-    match &app.generate.screen {
+    match app.generate.screen {
         GenerateScreen::Words => words::render(app, frame),
         GenerateScreen::EntropySource => entropy_source::render(app, frame),
         GenerateScreen::Language => language::render(app, frame),
@@ -114,7 +91,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 pub fn key(key: KeyEvent, app: &mut App) {
     let key_code = helpers::normalize(key.code);
 
-    match &app.generate.screen {
+    match app.generate.screen {
         GenerateScreen::Words => words::key(key_code, app),
         GenerateScreen::EntropySource => entropy_source::key(key_code, app),
         GenerateScreen::Language => language::key(key_code, app),

@@ -7,7 +7,7 @@ use crate::{
         style,
     },
     prelude::*,
-    screens::generate::{result::ResultScreen, words},
+    screens::generate::{language::Language, result::ResultScreen, words::Words},
     wallet::Wallet,
 };
 
@@ -134,13 +134,18 @@ pub fn key(key: KeyEvent, app: &mut App) {
 
             KeyCode::Enter => {
                 match Wallet::generate(
-                    app.generate.selected_language(),
+                    *app.generate
+                        .language_screen
+                        .list
+                        .selected()
+                        .and_then(|i| Language::ALL.get(i))
+                        .unwrap_or(&Language::English),
                     app.generate
                         .words_screen
                         .list_state
                         .selected()
-                        .and_then(|i| words::Words::ALL.get(i))
-                        .unwrap()
+                        .and_then(|i| Words::ALL.get(i))
+                        .unwrap_or(&Words::Words12)
                         .as_usize(),
                     &app.generate.passphrase_screen.text_area.lines().join("\n"),
                 ) {
