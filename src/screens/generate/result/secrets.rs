@@ -7,15 +7,22 @@ use crate::{
         style::{self, AppLayout},
     },
     prelude::*,
-    screens::generate::result::SecretsFocus,
+    screens::generate::result::{self, SecretsFocus},
     wallet::Derivation,
 };
 
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
-    if let Some(derivation) = Derivation::ALL.get(app.generate.result_screen.derivation.focus) {
+    if let Some(derivation) = Derivation::ALL.get(
+        app.generate
+            .result_screen
+            .derivation_list
+            .selected()
+            .unwrap(),
+    ) {
         let block = style::focused_titled_block(
-            Line::from(" Secrets "),
-            !app.generate.result_screen.secrets_page.focused,
+            Line::from("Secrets"),
+            app.generate.result_screen.focus == result::Focus::Body
+                && !app.generate.result_screen.secrets_page.focused,
             style::default_color(),
         );
         let inner = block.inner(area);
@@ -50,8 +57,6 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                     Branch::Middle
                 },
                 Line::from(spans).to_string(),
-                Color::Yellow,
-                false,
             ))
         }
         text.push_line("");
@@ -82,8 +87,6 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                         Branch::Middle
                     },
                     line,
-                    Color::Red,
-                    false,
                 ));
             }
         } else {
@@ -98,12 +101,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             "BIP32 Root Key",
             matches!(focus, SecretsFocus::BIP32RootKey),
         ));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.bip32_root_key(),
-            Color::Yellow,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.bip32_root_key()));
 
         text.push_line("");
         text.push_line(line::selection(
@@ -113,8 +111,6 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.extended_priv_key(*derivation),
-            Color::Yellow,
-            false,
         ));
 
         text.push_line("");
@@ -125,66 +121,39 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
         text.push_line(line::branch(
             Branch::Last,
             wallet.extended_pub_key(*derivation),
-            Color::Blue,
-            false,
         ));
 
         text.push_line("");
         text.push_line(line::selection("Seed", matches!(focus, SecretsFocus::Seed)));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.seed(),
-            Color::Yellow,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.seed()));
 
         text.push_line("");
         text.push_line(line::selection(
             "Filtered Entropy",
             matches!(focus, SecretsFocus::FilteredEntropy),
         ));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.entropy(),
-            Color::Yellow,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.entropy()));
 
         text.push_line("");
         text.push_line(line::selection(
             "Raw Binary",
             matches!(focus, SecretsFocus::RawBinary),
         ));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.raw_binary(),
-            Color::Yellow,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.raw_binary()));
 
         text.push_line("");
         text.push_line(line::selection(
             "Fingerprint",
             matches!(focus, SecretsFocus::Fingerprint),
         ));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.fingerprint(),
-            Color::Blue,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.fingerprint()));
 
         text.push_line("");
         text.push_line(line::selection(
             "Checksum",
             matches!(focus, SecretsFocus::Checksum),
         ));
-        text.push_line(line::branch(
-            Branch::Last,
-            wallet.checksum(),
-            Color::Green,
-            false,
-        ));
+        text.push_line(line::branch(Branch::Last, wallet.checksum()));
 
         components::scrollable_text(
             &text,
@@ -309,9 +278,13 @@ pub fn key(key_code: KeyCode, app: &mut App) {
         }
 
         KeyCode::Char('c') => {
-            if let Some(derivation) =
-                Derivation::ALL.get(app.generate.result_screen.derivation.focus)
-            {
+            if let Some(derivation) = Derivation::ALL.get(
+                app.generate
+                    .result_screen
+                    .derivation_list
+                    .selected()
+                    .unwrap(),
+            ) {
                 let wallet = app.generate.wallet.as_ref().unwrap();
                 let text = match app.generate.result_screen.secrets_page.focus {
                     SecretsFocus::Mnemonic => wallet.mnemonic(),

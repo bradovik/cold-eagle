@@ -1,8 +1,7 @@
 use crate::{
-    app::App,
     interface::{components, popups, style},
     prelude::*,
-    screens::generate::{GenerateScreen, GenerateState},
+    screens::generate::GenerateState,
 };
 
 pub struct LanguageScreen {
@@ -28,7 +27,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     frame.render_stateful_widget(
         list.block(style::titled_block(
-            Line::from(" Mnemonic Language "),
+            Line::from("Mnemonic Language"),
             style::default_color(),
         )),
         layout.content,
@@ -51,9 +50,9 @@ pub fn key(key_code: KeyCode, app: &mut App) {
     match key_code {
         KeyCode::Down | KeyCode::Char('j') => app.generate.language_screen.list.select_next(),
         KeyCode::Up | KeyCode::Char('k') => app.generate.language_screen.list.select_previous(),
-        KeyCode::Enter => app.generate.screen = GenerateScreen::Passphrase,
+        KeyCode::Enter => app.generate.screen.select_next(),
+        KeyCode::Esc | KeyCode::Char('b') => app.generate.screen.select_previous(),
 
-        KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Words,
         KeyCode::Char('q') => app.popup = popups::quit(),
 
         _ => {}

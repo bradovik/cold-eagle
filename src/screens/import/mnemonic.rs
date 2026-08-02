@@ -1,5 +1,4 @@
 use crate::{
-    app::App,
     helpers,
     interface::{
         components,
@@ -122,7 +121,7 @@ pub fn key(key: KeyEvent, app: &mut App) {
 
             KeyCode::Enter => app.import.screen = ImportScreen::Passphrase,
 
-            KeyCode::Esc | KeyCode::Char('b') => app.current_flow = Route::Home,
+            KeyCode::Esc | KeyCode::Char('b') => app.screen = AppScreen::Home,
             KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}

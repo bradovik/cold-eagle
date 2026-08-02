@@ -9,6 +9,6 @@ pub use ratatui::{
 pub use ratatui_textarea::TextArea;
 
 pub use crate::{
-    app::{App, Route},
+    app::{App, AppScreen},
     interface::popups,
 };

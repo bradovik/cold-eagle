@@ -1,5 +1,4 @@
 use crate::{
-    app::App,
     helpers,
     interface::{
         components,
@@ -8,7 +7,7 @@ use crate::{
         style,
     },
     prelude::*,
-    screens::generate::{GenerateScreen, result::SecretsFocus},
+    screens::generate::{result::ResultScreen, words},
     wallet::Wallet,
 };
 
@@ -54,7 +53,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .areas(layout.content);
 
     frame.render_widget(
-        Paragraph::new(notes).block(style::titled_block(Line::from(" Notes "), Color::DarkGray)),
+        Paragraph::new(notes).block(style::titled_block(Line::from("Notes"), Color::DarkGray)),
         notes_area,
     );
 
@@ -63,7 +62,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         &mut app.generate.passphrase_screen.text_area,
         app.generate.passphrase_screen.focused,
         style::focused_titled_block(
-            Line::from(" BIP39 Passphrase (optional) "),
+            Line::from("Passphrase (optional)"),
             app.generate.passphrase_screen.focused,
             style::default_color(),
         ),
@@ -136,7 +135,13 @@ pub fn key(key: KeyEvent, app: &mut App) {
             KeyCode::Enter => {
                 match Wallet::generate(
                     app.generate.selected_language(),
-                    app.generate.selected_words(),
+                    app.generate
+                        .words_screen
+                        .list_state
+                        .selected()
+                        .and_then(|i| words::Words::ALL.get(i))
+                        .unwrap()
+                        .as_usize(),
                     &app.generate.passphrase_screen.text_area.lines().join("\n"),
                 ) {
                     Ok(w) => app.generate.wallet = Some(w),
@@ -145,19 +150,11 @@ pub fn key(key: KeyEvent, app: &mut App) {
                     }
                 }
 
-                app.generate.screen = GenerateScreen::Result;
-
-                app.generate.result_screen.derivation.focus = 3;
-                app.generate.result_screen.pages.focus = 0;
-
-                app.generate.result_screen.secrets_page.focus = SecretsFocus::Mnemonic;
-                app.generate.result_screen.secrets_page.focused = false;
-
-                app.generate.result_screen.addresses_page.page_index = 0;
-                app.generate.result_screen.addresses_page.focused = false;
+                app.generate.result_screen = ResultScreen::new();
+                app.generate.screen.select_next();
             }
+            KeyCode::Esc | KeyCode::Char('b') => app.generate.screen.select_previous(),
 
-            KeyCode::Esc | KeyCode::Char('b') => app.generate.screen = GenerateScreen::Language,
             KeyCode::Char('q') => app.popup = popups::quit(),
 
             _ => {}

@@ -6,10 +6,10 @@ use crate::prelude::*;
 use color_eyre::eyre::{Ok, Result};
 
 pub fn render(frame: &mut Frame, app: &mut App) {
-    match app.current_flow {
-        Route::Home => home::render(frame, app),
-        Route::Generate => generate::render(frame, &mut *app),
-        Route::Import => import::render(frame, &mut *app),
+    match app.screen {
+        AppScreen::Home => home::render(frame, app),
+        AppScreen::Generate => generate::render(frame, &mut *app),
+        AppScreen::Import => import::render(frame, &mut *app),
     }
 
     if let Some(popup) = &app.popup {
@@ -33,17 +33,17 @@ pub fn update(app: &mut App) -> Result<()> {
                 return Ok(());
             }
 
-            match app.current_flow {
-                Route::Home => home::key(key, app),
-                Route::Generate => generate::key(key, app),
-                Route::Import => import::key(key, app),
+            match app.screen {
+                AppScreen::Home => home::key(key, app),
+                AppScreen::Generate => generate::key(key, app),
+                AppScreen::Import => import::key(key, app),
             }
         }
 
-        Event::Mouse(mouse) => match app.current_flow {
-            Route::Home => home::mouse(mouse, app),
-            Route::Generate => generate::mouse(mouse, app),
-            Route::Import => import::mouse(mouse, app),
+        Event::Mouse(mouse) => match app.screen {
+            AppScreen::Home => home::mouse(mouse, app),
+            AppScreen::Generate => generate::mouse(mouse, app),
+            AppScreen::Import => import::mouse(mouse, app),
         },
 
         _ => {}

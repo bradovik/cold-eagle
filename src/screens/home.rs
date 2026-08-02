@@ -1,16 +1,13 @@
 use crate::app::{PROJECT_NAME, PROJECT_VERSION};
-use crate::{
-    app::App,
-    interface::{
-        buttons,
-        buttons::{Button, ButtonsState},
-        components,
-        line::Branch,
-        line::{self, Status},
-        popups,
-        scroll::ScrollState,
-        style,
-    },
+use crate::interface::{
+    buttons,
+    buttons::{Button, ButtonsState},
+    components,
+    line::Branch,
+    line::{self, Status},
+    popups,
+    scroll::ScrollState,
+    style,
 };
 use crate::{helpers, prelude::*};
 
@@ -74,8 +71,8 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 
     let block = style::titled_block(
         Line::from(vec![
-            Span::from(format!(" {}", PROJECT_NAME)),
-            Span::from(format!(" {} ", PROJECT_VERSION)).fg(Color::DarkGray),
+            Span::from(format!("{}", PROJECT_NAME)),
+            Span::from(format!(" {}", PROJECT_VERSION)).fg(Color::DarkGray),
         ]),
         style::default_color(),
     );
@@ -119,8 +116,6 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     right_content.push(line::branch(
         Branch::Last,
         "github.com/victorhonos/naked-eagle",
-        Color::default(),
-        false,
     ));
     right_content.push(Line::raw(""));
     right_content.push(line::status(
@@ -131,14 +126,10 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     right_content.push(line::branch(
         Branch::Middle,
         "github.com/rust-bitcoin/rust-bitcoin",
-        Color::default(),
-        false,
     ));
     right_content.push(line::branch(
         Branch::Last,
         "github.com/rust-bitcoin/rust-bip39",
-        Color::default(),
-        false,
     ));
     right_content.push(Line::raw(""));
     right_content.push(line::status(
@@ -149,8 +140,6 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     right_content.push(line::branch(
         Branch::Last,
         "bc1q2psc646vxuahqz5cnpvfcur6sf3tqp7n2rj3kp",
-        Color::default(),
-        false,
     ));
 
     let [left_area, right_area] = Layout::default()
@@ -194,13 +183,12 @@ pub fn key(key: KeyEvent, app: &mut App) {
         KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => app.home.buttons.next(),
         KeyCode::Left | KeyCode::Char('h') => app.home.buttons.previous(),
         KeyCode::Enter => match app.home.buttons.focus {
-            0 => app.current_flow = Route::Generate,
-            1 => app.current_flow = Route::Import,
+            0 => app.screen = AppScreen::Generate,
+            1 => app.screen = AppScreen::Import,
             _ => {}
         },
 
         KeyCode::Char('q') => app.popup = popups::quit(),
-
         _ => {}
     }
 }

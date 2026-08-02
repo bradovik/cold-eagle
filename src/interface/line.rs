@@ -38,31 +38,21 @@ pub enum Branch {
     Middle,
     Last,
 }
-pub fn branch<'a>(
-    position: Branch,
-    text: impl Into<Cow<'a, str>>,
-    color: Color,
-    highlight: bool,
-) -> Line<'a> {
+pub fn branch<'a>(position: Branch, text: impl Into<Cow<'a, str>>) -> Line<'a> {
     let glyph = match position {
         Branch::Middle => "├─",
         Branch::Last => "└─",
     };
-    let text_style = if highlight {
-        Style::new().bold().fg(color)
-    } else {
-        Style::new().fg(color)
-    };
 
     Line::from(vec![
-        Span::styled(glyph, Style::new().fg(Color::DarkGray).bold()),
+        Span::raw(glyph).dark_gray(),
         Span::raw(" "),
-        Span::styled(text, text_style),
+        Span::from(text),
     ])
 }
 
 pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> {
-    let mut line = status(Status::Custom(">", style::default_color()), text, selected);
+    let mut line = status(Status::Custom(">", style::default_color()), text, selected).bold();
 
     if selected {
         line = line.reversed();

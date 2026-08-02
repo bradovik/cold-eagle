@@ -8,14 +8,14 @@ pub const PROJECT_NAME: &str = "Naked Eagle";
 pub const PROJECT_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 pub const ADDRESSES_PER_PAGE: usize = 25;
 
-pub enum Route {
+pub enum AppScreen {
     Home,
     Generate,
     Import,
 }
 
 pub struct App {
-    pub current_flow: Route,
+    pub screen: AppScreen,
     pub home: HomeState,
     pub generate: GenerateState,
     pub import: ImportState,
@@ -27,7 +27,7 @@ pub struct App {
 impl App {
     pub fn new() -> Self {
         Self {
-            current_flow: Route::Home,
+            screen: AppScreen::Home,
             home: HomeState::new(),
             generate: GenerateState::new(),
             import: ImportState::new(),

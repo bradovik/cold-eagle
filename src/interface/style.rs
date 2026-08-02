@@ -31,9 +31,14 @@ pub fn bordered_block(padding: Padding, borders: Borders, color: Color) -> Block
 }
 
 pub fn titled_block<'a>(title_line: Line<'a>, block_color: Color) -> Block<'a> {
+    let mut line = Vec::default();
+    line.push(Span::raw(" "));
+    line.extend(title_line.spans);
+    line.push(Span::raw(" "));
+
     bordered_block(Padding::horizontal(1), Borders::ALL, block_color)
         .title("----")
-        .title(title_line)
+        .title(line)
 }
 
 pub fn focused_block(focused: bool, color: Color) -> Block<'static> {
@@ -47,7 +52,7 @@ pub fn focused_titled_block(title: Line<'static>, focused: bool, color: Color) -
 pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
     List::new(list)
         .highlight_style(Style::default().reversed().bold())
-        .highlight_symbol("> ")
+        .scroll_padding(1)
 }
 
 pub fn scrollbar() -> Scrollbar<'static> {
