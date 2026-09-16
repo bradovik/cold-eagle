@@ -115,7 +115,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     ));
     right_content.push(line::branch(
         Branch::Last,
-        "github.com/victorhonos/naked-eagle",
+        "github.com/bradovik/naked-eagle",
     ));
     right_content.push(Line::raw(""));
     right_content.push(line::status(
