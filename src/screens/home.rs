@@ -2,10 +2,7 @@ use crate::app::{PROJECT_NAME, PROJECT_VERSION};
 use crate::interface::{
     buttons,
     buttons::{Button, ButtonsState},
-    components,
-    line::Branch,
-    line::{self, Status},
-    popups,
+    components, popups,
     scroll::ScrollState,
     style,
 };
@@ -76,98 +73,64 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         ]),
         style::default_color(),
     );
-    let inner_block = block.inner(content_area);
-    frame.render_widget(&block, content_area);
 
-    let mut left_content = Vec::default();
-    left_content.push(Line::from(vec![
+    let mut text = Vec::default();
+    text.push(Line::from(vec![
         Span::raw("Welcome to "),
         Span::raw(format!(" {} ", PROJECT_NAME)).reversed().bold(),
     ]));
-    left_content.extend(ascii_art());
-    left_content.push(Line::raw(""));
-    left_content.push(line::status(
-        Status::Info(Color::default()),
+    text.extend(ascii_art());
+    text.push(Line::raw(""));
+    text.push(Line::from(vec![Span::raw(
         "Inspired by Ian Coleman (BIP-39)",
-        false,
-    ));
-    left_content.push(line::status(
-        Status::Info(Color::default()),
-        "Multiple languages and derivation path's",
-        false,
-    ));
-    left_content.push(line::status(
-        Status::Info(Color::default()),
-        "You can use offline",
-        false,
-    ));
-    left_content.push(line::status(
-        Status::Success,
-        "You only need a terminal :)",
-        true,
-    ));
+    )]));
 
-    let mut right_content = Vec::default();
-    right_content.push(line::status(
-        Status::Custom("⛓", Color::Yellow),
-        "Official Repository",
-        true,
-    ));
-    right_content.push(line::branch(
-        Branch::Last,
-        "github.com/bradovik/naked-eagle",
-    ));
-    right_content.push(Line::raw(""));
-    right_content.push(line::status(
-        Status::Info(Color::default()),
-        "Libraries",
-        true,
-    ));
-    right_content.push(line::branch(
-        Branch::Middle,
-        "github.com/rust-bitcoin/rust-bitcoin",
-    ));
-    right_content.push(line::branch(
-        Branch::Last,
-        "github.com/rust-bitcoin/rust-bip39",
-    ));
-    right_content.push(Line::raw(""));
-    right_content.push(line::status(
-        Status::Custom("$", Color::Green),
-        "Fund development",
-        true,
-    ));
-    right_content.push(line::branch(
-        Branch::Last,
-        "bc1q2psc646vxuahqz5cnpvfcur6sf3tqp7n2rj3kp",
-    ));
+    text.push(Line::raw(""));
 
-    let [left_area, right_area] = Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([Constraint::Fill(1), Constraint::Percentage(50)])
-        .areas(inner_block);
+    text.push(Line::from(vec![
+        Span::raw("✓").fg(Color::Green).bold(),
+        Span::raw(" Multiple languages and derivation path's"),
+    ]));
+    text.push(Line::from(vec![
+        Span::raw("✓").fg(Color::Green).bold(),
+        Span::raw(" You only need a terminal :)"),
+    ]));
+
+    text.push(Line::raw(""));
+    text.push(Line::raw("-"));
+    text.push(Line::raw(""));
+
+    text.push(Line::from(vec![
+        Span::raw("[i]").yellow().bold(),
+        Span::raw(" Official Repository").bold(),
+    ]));
+    text.push(Line::from("github.com/bradovik/naked-eagle"));
+    text.push(Line::raw(""));
+    text.push(Line::from(vec![
+        Span::raw("[i]").bold(),
+        Span::raw(" Libraries").bold(),
+    ]));
+    text.push(Line::from("github.com/rust-bitcoin/rust-bitcoin"));
+    text.push(Line::from("github.com/rust-bitcoin/rust-bip39"));
+    text.push(Line::raw(""));
+    text.push(Line::from(vec![
+        Span::raw("[$]").green().bold(),
+        Span::raw(" Fund development").bold(),
+    ]));
+    text.push(Line::from("bc1q2psc646vxuahqz5cnpvfcur6sf3tqp7n2rj3kp"));
 
     components::scrollable_text(
-        &Text::from(left_content),
+        &Text::from(text),
         &mut app.home.scroll,
-        Block::new(),
-        left_area,
+        block,
+        content_area,
         frame,
-    );
-
-    frame.render_widget(
-        Paragraph::new(right_content).block(style::bordered_block(
-            Padding::horizontal(1),
-            Borders::LEFT,
-            style::default_color(),
-        )),
-        right_area,
     );
 
     buttons::render(&app.home.buttons, buttons_area, frame);
 
     components::instructions(
-        &[["←/→", "Navigate"], ["Enter", "Select"], ["q", "Quit"]],
+        &[["L/H", "Navigate"], ["Enter", "Select"], ["Q", "Quit"]],
         layout.instructions,
         frame,
     );
@@ -195,8 +158,8 @@ pub fn key(key: KeyEvent, app: &mut App) {
 
 pub fn mouse(mouse: MouseEvent, app: &mut App) {
     match mouse.kind {
-        MouseEventKind::Down(_) => app.home.scroll.down(),
-        MouseEventKind::Up(_) => app.home.scroll.up(),
+        MouseEventKind::ScrollDown => app.home.scroll.down(),
+        MouseEventKind::ScrollUp => app.home.scroll.up(),
 
         _ => {}
     }

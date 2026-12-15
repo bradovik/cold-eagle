@@ -71,10 +71,10 @@ pub fn render(app: &mut App, frame: &mut Frame) {
 
     components::instructions(
         &[
-            ["↑/↓", "Navigate"],
+            ["J/K", "Navigate"],
             ["Enter", "Select"],
             ["Esq", "Back"],
-            ["q", "Quit"],
+            ["Q", "Quit"],
         ],
         layout.instructions,
         frame,

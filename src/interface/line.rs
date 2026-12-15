@@ -34,23 +34,6 @@ pub fn status<'a>(kind: Status, text: impl Into<Cow<'a, str>>, highlight: bool) 
     ])
 }
 
-pub enum Branch {
-    Middle,
-    Last,
-}
-pub fn branch<'a>(position: Branch, text: impl Into<Cow<'a, str>>) -> Line<'a> {
-    let glyph = match position {
-        Branch::Middle => "├─",
-        Branch::Last => "└─",
-    };
-
-    Line::from(vec![
-        Span::raw(glyph).dark_gray(),
-        Span::raw(" "),
-        Span::from(text),
-    ])
-}
-
 pub fn selection<'a>(text: impl Into<Cow<'a, str>>, selected: bool) -> Line<'a> {
     let mut line = status(Status::Custom(">", style::default_color()), text, selected).bold();
 

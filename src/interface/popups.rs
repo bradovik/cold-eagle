@@ -1,4 +1,7 @@
-use crate::{interface::style, prelude::*};
+use crate::{
+    interface::{components, style},
+    prelude::*,
+};
 
 pub enum PopupKind {
     Info,
@@ -72,7 +75,7 @@ pub fn quit() -> Option<Popup> {
 }
 
 pub fn render(frame: &mut Frame, popup_ref: &Popup) {
-    frame.render_widget(Block::new().add_modifier(Modifier::DIM), frame.area());
+    components::backdrop(frame);
 
     let (title, color) = popup_ref.kind.title_and_color();
 

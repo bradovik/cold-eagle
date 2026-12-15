@@ -5,8 +5,9 @@ use crate::{
     },
     prelude::*,
 };
-use ratatui::symbols;
+use ratatui::{symbols, widgets::Wrap};
 use ratatui_textarea::TextArea;
+use tui_qrcode::{QrCodeWidget, QuietZone, Scaling};
 
 pub struct Instruction {
     pub key: &'static str,
@@ -38,14 +39,13 @@ pub fn scrollable_text(
     frame.render_widget(block, area);
 
     let (text_area, scrollbar_area) = scroll::split_layout(inner_area);
+    let paragraph = Paragraph::new(text.to_owned()).wrap(Wrap { trim: false });
+    let total_lines = paragraph.line_count(text_area.width);
 
-    scroll.max_offset = text.lines.len().saturating_sub(inner_area.height as usize) as u16;
+    scroll.max_offset = total_lines.saturating_sub(text_area.height as usize) as u16;
+    scroll.offset = scroll.offset.min(scroll.max_offset);
 
-    frame.render_widget(
-        Paragraph::new(text.to_owned()).scroll((scroll.offset, 0)),
-        text_area,
-    );
-
+    frame.render_widget(paragraph.scroll((scroll.offset, 0)), text_area);
     scroll::render(scroll, scrollbar_area, frame);
 }
 
@@ -73,12 +73,15 @@ pub fn render_input<'a>(
     frame.render_widget(&*text_area, area);
 }
 
-pub fn render_qr_code<T: AsRef<str>>(
-    title: Line<'static>,
-    content: &T,
-    area: Rect,
-    frame: &mut Frame,
-) {
+pub fn backdrop(frame: &mut Frame) {
+    frame.render_widget(Block::new().add_modifier(Modifier::DIM), frame.area());
+}
+
+pub fn render_qr_code<T: AsRef<str>>(title: Line<'static>, content: &T, frame: &mut Frame) {
+    let area = frame.area();
+
+    backdrop(frame);
+
     let block = style::titled_block(title, style::default_color())
         .padding(Padding::new(1, 1, 1, 0))
         .border_style(style::default_color());
@@ -107,25 +110,32 @@ pub fn render_qr_code<T: AsRef<str>>(
     }
 
     let qr_code = qrcode::QrCode::new(content.as_ref()).unwrap();
-    let qr_size = qr_code.width() as u16;
+    let widget = QrCodeWidget::new(qr_code)
+        .quiet_zone(QuietZone::Enabled)
+        .scaling(Scaling::Exact(1, 1));
 
-    let width = qr_size + 4;
-    let height = ((qr_size + 0) / 2) + 4;
-    let width = width.min(area.width);
-    let height = height.min(area.height);
+    let size = widget.size(area);
 
-    let qr_area = Rect {
-        x: area.x + area.width.saturating_sub(width),
-        y: area.y,
-        width,
-        height,
-    };
+    let inner = block.inner(area);
+    let width = size.width + (area.width - inner.width);
+    let height = size.height + (area.height - inner.height);
+
+    let qr_area = area.centered(Constraint::Length(width), Constraint::Length(height));
     let inner = block.inner(qr_area);
+
+    if width > area.width || height > area.height {
+        let mut text = Text::default();
+        text.push_line("Terminal too small".dark_gray().italic());
+
+        frame.render_widget(Clear, qr_area);
+        frame.render_widget(block, qr_area);
+        frame.render_widget(Paragraph::new(text).alignment(Alignment::Center), inner);
+
+        return;
+    }
 
     frame.render_widget(Clear, qr_area);
     frame.render_widget(block, qr_area);
-
-    let widget = tui_qrcode::QrCodeWidget::new(qr_code).quiet_zone(tui_qrcode::QuietZone::Disabled);
 
     frame.render_widget(widget, inner);
 }

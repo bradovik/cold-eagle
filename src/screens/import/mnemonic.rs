@@ -63,7 +63,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     } else {
         components::instructions(
             &[
-                ["e", "Edit"],
+                ["E", "Edit"],
                 ["Enter", "Continue"],
                 ["Esq", "Back"],
                 ["q", "Quit"],

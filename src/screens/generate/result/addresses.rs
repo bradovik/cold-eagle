@@ -95,14 +95,14 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
 
     components::instructions(
         &[
-            ["↑/↓", "Navigate"],
-            ["←/→", "Switch"],
+            ["J/K", "Navigate"],
+            ["L/H", "Switch"],
             ["Enter", "Details"],
-            ["c", "Copy address"],
+            ["C", "Copy address"],
             ["]/[", "Derivation"],
             ["Tab", "Page"],
             ["Esq", "Back"],
-            ["q", "Quit"],
+            ["Q", "Quit"],
         ],
         layout.instructions,
         frame,
