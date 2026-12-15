@@ -276,6 +276,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cold-eagle"
+version = "0.1.0"
+dependencies = [
+ "arboard",
+ "bip39",
+ "bitcoin",
+ "color-eyre",
+ "qrcode",
+ "ratatui",
+ "ratatui-textarea",
+ "tui-qrcode",
+]
+
+[[package]]
 name = "color-eyre"
 version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -993,20 +1007,6 @@ checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
 dependencies = [
  "num-traits",
  "pxfm",
-]
-
-[[package]]
-name = "naked-eagle"
-version = "0.1.0"
-dependencies = [
- "arboard",
- "bip39",
- "bitcoin",
- "color-eyre",
- "qrcode",
- "ratatui",
- "ratatui-textarea",
- "tui-qrcode",
 ]
 
 [[package]]

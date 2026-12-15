@@ -1,5 +1,5 @@
 use color_eyre::eyre::Result;
-use naked_eagle::{app::App, screens};
+use cold_eagle::{app::App, screens};
 use ratatui::{
     DefaultTerminal,
     crossterm::{

@@ -1,7 +1,6 @@
 use crate::prelude::*;
 use ratatui::{
-    layout::Layout,
-    widgets::{Scrollbar, ScrollbarOrientation},
+    layout::Layout, symbols, widgets::{Scrollbar, ScrollbarOrientation, Tabs},
 };
 
 pub fn default_color() -> Color {
@@ -14,7 +13,7 @@ pub fn instructions_color() -> Color {
     Color::default()
 }
 
-fn border_color(focused: bool) -> Color {
+pub fn border_color(focused: bool) -> Color {
     if focused {
         default_color()
     } else {
@@ -53,6 +52,12 @@ pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
     List::new(list)
         .highlight_style(Style::default().reversed().bold())
         .scroll_padding(1)
+}
+
+pub fn tabs(titles: Vec<Line<'static>>) -> Tabs<'static> {
+    Tabs::new(titles)
+        .highlight_style(Style::default().fg(default_color()).bold())
+        .divider(Span::styled(symbols::DOT, Style::default().fg(border_color(false))))
 }
 
 pub fn scrollbar() -> Scrollbar<'static> {
