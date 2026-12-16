@@ -1,5 +1,5 @@
 use crate::{
-    interface::{components, popups, style},
+    interface::{components, layout, popups, style},
     prelude::*,
 };
 
@@ -51,7 +51,7 @@ impl WordsScreen {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
 
     let list = style::list(
         Words::ALL
@@ -61,10 +61,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     );
 
     frame.render_stateful_widget(
-        list.block(style::titled_block(
-            Line::from("Mnemonic Words"),
-            style::default_color(),
-        )),
+        list.block(style::titled_block("Mnemonic Words", style::ACCENT)),
         layout.content,
         &mut app.generate.words_screen.list_state,
     );

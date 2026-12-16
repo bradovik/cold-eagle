@@ -105,7 +105,7 @@ pub fn mouse(mouse: MouseEvent, app: &mut App) {
         GenerateScreen::Words => words::mouse(mouse.kind, app),
         GenerateScreen::EntropySource => entropy_source::mouse(mouse.kind, app),
         GenerateScreen::Language => language::mouse(mouse.kind, app),
-        GenerateScreen::Passphrase => {}
+        GenerateScreen::Passphrase => passphrase::mouse(mouse, app),
         GenerateScreen::Result => result::mouse(mouse.kind, app),
     }
 }

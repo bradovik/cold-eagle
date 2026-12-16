@@ -1,5 +1,5 @@
 use crate::{
-    interface::{components, popups, style},
+    interface::{components, layout, popups, style},
     prelude::*,
     screens::generate::GenerateState,
 };
@@ -37,7 +37,7 @@ impl LanguageScreen {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
 
     frame.render_stateful_widget(
         style::list(
@@ -46,10 +46,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
                 .map(|l| ListItem::from(l.as_str()))
                 .collect(),
         )
-        .block(style::titled_block(
-            Line::from("Mnemonic Language"),
-            style::default_color(),
-        )),
+        .block(style::titled_block("Mnemonic Language", style::ACCENT)),
         layout.content,
         &mut app.generate.language_screen.list,
     );

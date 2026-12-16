@@ -1,27 +1,31 @@
 use crate::prelude::*;
 use ratatui::{
-    layout::Layout, symbols, widgets::{Scrollbar, ScrollbarOrientation, Tabs},
+    symbols,
+    widgets::{Scrollbar, ScrollbarOrientation, Tabs},
 };
 
-pub fn default_color() -> Color {
-    Color::Indexed(208)
-}
-pub fn list_color() -> Color {
-    Color::default()
-}
-pub fn instructions_color() -> Color {
-    Color::default()
+pub const ACCENT: Color = Color::Indexed(208);
+pub const FOREGROUND: Color = Color::Reset;
+pub const WARNING: Color = Color::Yellow;
+pub const ERROR: Color = Color::Red;
+pub const SUCCESS: Color = Color::Green;
+
+pub const TITLE: Style = Style::new().add_modifier(Modifier::BOLD);
+pub const SELECTED: Style = Style::new().add_modifier(Modifier::REVERSED);
+pub const SECONDARY: Style = Style::new().add_modifier(Modifier::DIM);
+
+pub fn titled_block<'a>(title: impl Into<Line<'a>>, color: Color) -> Block<'a> {
+    let mut title = title.into();
+
+    title.spans.insert(0, Span::raw(" "));
+    title.spans.push(Span::raw(" "));
+
+    bordered_block(Padding::horizontal(1), Borders::ALL, color)
+        .title("----")
+        .title(title)
 }
 
-pub fn border_color(focused: bool) -> Color {
-    if focused {
-        default_color()
-    } else {
-        Color::DarkGray
-    }
-}
-
-pub fn bordered_block(padding: Padding, borders: Borders, color: Color) -> Block<'static> {
+pub fn bordered_block<'a>(padding: Padding, borders: Borders, color: Color) -> Block<'a> {
     Block::new()
         .borders(borders)
         .padding(padding)
@@ -29,35 +33,32 @@ pub fn bordered_block(padding: Padding, borders: Borders, color: Color) -> Block
         .border_style(Style::default().fg(color))
 }
 
-pub fn titled_block<'a>(title_line: Line<'a>, block_color: Color) -> Block<'a> {
-    let mut line = Vec::default();
-    line.push(Span::raw(" "));
-    line.extend(title_line.spans);
-    line.push(Span::raw(" "));
-
-    bordered_block(Padding::horizontal(1), Borders::ALL, block_color)
-        .title("----")
-        .title(line)
+fn focus_color(focused: bool) -> Color {
+    if focused { ACCENT } else { FOREGROUND }
 }
 
 pub fn focused_block(focused: bool, color: Color) -> Block<'static> {
-    bordered_block(Padding::horizontal(1), Borders::ALL, color).border_style(border_color(focused))
+    bordered_block(Padding::horizontal(1), Borders::ALL, color).border_style(focus_color(focused))
 }
 
-pub fn focused_titled_block(title: Line<'static>, focused: bool, color: Color) -> Block<'static> {
-    titled_block(title, color).border_style(border_color(focused))
+pub fn focused_titled_block<'a>(
+    title: impl Into<Line<'a>>,
+    focused: bool,
+    color: Color,
+) -> Block<'a> {
+    titled_block(title, color).border_style(focus_color(focused))
 }
 
-pub fn list(list: Vec<ListItem<'static>>) -> List<'static> {
-    List::new(list)
-        .highlight_style(Style::default().reversed().bold())
+pub fn list<'a>(items: Vec<ListItem<'a>>) -> List<'a> {
+    List::new(items)
+        .highlight_style(SELECTED.bold())
         .scroll_padding(1)
 }
 
-pub fn tabs(titles: Vec<Line<'static>>) -> Tabs<'static> {
+pub fn tabs<'a>(titles: Vec<Line<'a>>) -> Tabs<'a> {
     Tabs::new(titles)
-        .highlight_style(Style::default().fg(default_color()).bold())
-        .divider(Span::styled(symbols::DOT, Style::default().fg(border_color(false))))
+        .highlight_style(Style::default().fg(ACCENT).bold())
+        .divider(Span::styled(symbols::DOT, SECONDARY))
 }
 
 pub fn scrollbar() -> Scrollbar<'static> {
@@ -66,23 +67,4 @@ pub fn scrollbar() -> Scrollbar<'static> {
         .track_symbol(None)
         .begin_symbol(None)
         .end_symbol(None)
-}
-
-pub struct AppLayout {
-    pub content: Rect,
-    pub instructions: Rect,
-}
-pub fn layout(frame: &mut Frame) -> AppLayout {
-    let [content_area, instructions_area] = Layout::default()
-        .constraints([Constraint::Min(0), Constraint::Length(1)])
-        .areas(
-            Block::new()
-                .padding(Padding::uniform(1))
-                .inner(frame.area()),
-        );
-
-    AppLayout {
-        content: content_area,
-        instructions: instructions_area,
-    }
 }

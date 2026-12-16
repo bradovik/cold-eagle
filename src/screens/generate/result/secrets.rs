@@ -2,8 +2,9 @@ use crate::{
     app::App,
     interface::{
         components,
+        layout::AppLayout,
         popups::{Popup, PopupKind},
-        style::{self, AppLayout},
+        style::{self},
     },
     prelude::*,
     screens::generate::result::SecretsFocus,
@@ -12,7 +13,7 @@ use crate::{
 pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
     let derivation = app.generate.result_screen.derivation;
 
-    let block = style::titled_block(Line::from("Secrets"), style::default_color());
+    let block = style::titled_block(Line::from("Secrets"), style::ACCENT);
 
     let wallet = &app.generate.wallet.as_ref().unwrap();
 

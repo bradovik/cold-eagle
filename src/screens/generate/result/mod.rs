@@ -4,6 +4,7 @@ pub mod secrets;
 use crate::{
     app::App,
     interface::{
+        layout,
         popups::{self, Popup},
         scroll::ScrollState,
         style,
@@ -125,7 +126,7 @@ impl ResultView {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
     let result: &mut ResultScreen = &mut app.generate.result_screen;
 
     let [header_area, tabs_area, content_area] = Layout::vertical([
@@ -151,17 +152,11 @@ pub fn render(app: &mut App, frame: &mut Frame) {
     .select(result.view.selected());
 
     frame.render_widget(
-        derivation_tabs.block(style::titled_block(
-            Line::from("Derivation"),
-            style::border_color(false),
-        )),
+        derivation_tabs.block(style::titled_block("Derivation", style::FOREGROUND)),
         header_area,
     );
     frame.render_widget(
-        screen_tabs.block(style::titled_block(
-            Line::from("Screen"),
-            style::border_color(false),
-        )),
+        screen_tabs.block(style::titled_block("Screen", style::FOREGROUND)),
         tabs_area,
     );
 

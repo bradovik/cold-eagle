@@ -15,14 +15,16 @@ pub struct Instruction {
 }
 pub fn instructions(instructions: &[[&str; 2]], layout: Rect, frame: &mut Frame) {
     let area = Block::new().padding(Padding::horizontal(2)).inner(layout);
+
     let mut spans = Vec::new();
-    for (index, i) in instructions.iter().enumerate() {
+
+    for (index, [key, description]) in instructions.iter().enumerate() {
         if index > 0 {
-            spans.push(Span::raw(format!(" {} ", symbols::DOT)).dark_gray());
+            spans.push(Span::raw(format!(" {} ", symbols::DOT)).style(style::SECONDARY));
         }
-        spans.push(Span::raw(i[0]).bold().fg(style::instructions_color()));
+        spans.push(Span::raw(*key).bold().style(style::FOREGROUND));
         spans.push(Span::raw(" "));
-        spans.push(Span::raw(i[1]).dark_gray());
+        spans.push(Span::raw(*description).style(style::SECONDARY));
     }
 
     frame.render_widget(Line::from(spans), area);
@@ -82,30 +84,9 @@ pub fn render_qr_code<T: AsRef<str>>(title: Line<'static>, content: &T, frame: &
 
     backdrop(frame);
 
-    let block = style::titled_block(title, style::default_color())
-        .padding(Padding::new(1, 1, 1, 0))
-        .border_style(style::default_color());
+    let block = style::titled_block(title, style::ACCENT).padding(Padding::new(1, 1, 1, 0));
 
     if content.as_ref().is_empty() {
-        let block_area = Rect {
-            x: area.x + area.width.saturating_sub(24),
-            y: area.y,
-            width: 24,
-            height: 12,
-        };
-
-        let inner = block.inner(block_area);
-        let top_padding = inner.height.saturating_sub(1) / 2;
-        let mut text = Text::default();
-        for _ in 0..top_padding {
-            text.push_line("");
-        }
-        text.push_line("No content".dark_gray().italic());
-
-        frame.render_widget(Clear, block_area);
-        frame.render_widget(block, block_area);
-        frame.render_widget(Paragraph::new(text).alignment(Alignment::Center), inner);
-
         return;
     }
 

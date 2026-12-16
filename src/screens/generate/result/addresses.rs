@@ -4,8 +4,9 @@ use crate::{
     app::{ADDRESSES_PER_PAGE, App},
     interface::{
         components,
+        layout::AppLayout,
         popups::{Popup, PopupKind},
-        style::{self, AppLayout},
+        style::{self},
     },
     prelude::*,
 };
@@ -21,7 +22,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
                 .fg(Color::default()),
             Span::raw("]"),
         ]),
-        style::default_color(),
+        style::ACCENT,
     );
     let inner_block = block.inner(area);
     frame.render_widget(block, area);
@@ -63,7 +64,7 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             let address = addr.address.to_string();
             let parts = &address.split_at(&address.len() - 4);
             Row::new([
-                Line::from(format!("m/{}", derivation.path(addr.index))).fg(style::default_color()),
+                Line::from(format!("m/{}", derivation.path(addr.index))).fg(style::ACCENT),
                 Line::from(vec![
                     Span::from(parts.0.to_string()),
                     Span::from(parts.1.to_string()).bold(),
@@ -78,17 +79,14 @@ pub fn render(area: Rect, layout: AppLayout, app: &mut App, frame: &mut Frame) {
             [Constraint::Length(derivation_width), Constraint::Min(0)],
         )
         .header(Row::new(["Derivation", "Public Address"]))
-        .row_highlight_style(Style::default().fg(style::list_color()).reversed().bold()),
+        .row_highlight_style(style::SELECTED),
         address_area,
         &mut app.generate.result_screen.addresses_page.table,
     );
 
     if app.generate.result_screen.addresses_page.focused {
         frame.render_widget(
-            style::titled_block(
-                Line::from("Details").fg(Color::default()),
-                style::default_color(),
-            ),
+            style::titled_block(Line::from("Details").fg(Color::default()), style::ACCENT),
             details_area,
         );
     }

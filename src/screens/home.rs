@@ -1,4 +1,5 @@
 use crate::app::{PROJECT_NAME, PROJECT_VERSION};
+use crate::interface::layout;
 use crate::interface::{
     buttons,
     buttons::{Button, ButtonsState},
@@ -21,7 +22,7 @@ fn ascii_art<'a>() -> impl Iterator<Item = Line<'a>> {
     ];
     ASCII_ART
         .iter()
-        .map(|line| Line::raw(*line).fg(style::default_color()).bold())
+        .map(|line| Line::raw(*line).fg(style::ACCENT).bold())
 }
 
 pub struct HomeState {
@@ -36,17 +37,17 @@ impl HomeState {
                     Button {
                         icon: Some("✻"),
                         text: "New Seed",
-                        color: style::default_color(),
+                        color: style::ACCENT,
                     },
                     Button {
                         icon: Some(">"),
                         text: "Import Seed",
-                        color: style::default_color(),
+                        color: style::ACCENT,
                     },
                     Button {
                         icon: Some("/"),
                         text: "Settings",
-                        color: style::default_color(),
+                        color: style::ACCENT,
                     },
                 ],
                 focus: 0,
@@ -60,7 +61,7 @@ impl HomeState {
 }
 
 pub fn render(frame: &mut Frame, app: &mut App) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
 
     let [content_area, buttons_area] = Layout::default()
         .constraints([Constraint::Fill(1), Constraint::Length(3)])
@@ -69,9 +70,9 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     let block = style::titled_block(
         Line::from(vec![
             Span::from(format!("{}", PROJECT_NAME)),
-            Span::from(format!(" {}", PROJECT_VERSION)).fg(Color::DarkGray),
+            Span::from(format!(" {}", PROJECT_VERSION)).style(style::SECONDARY),
         ]),
-        style::default_color(),
+        style::ACCENT,
     );
 
     let mut text = Vec::default();

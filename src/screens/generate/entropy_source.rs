@@ -1,6 +1,6 @@
 use crate::{
     app::App,
-    interface::{components, popups, scroll::ScrollState, style},
+    interface::{components, layout, popups, scroll::ScrollState, style},
     prelude::*,
 };
 
@@ -49,7 +49,7 @@ impl EntropySourceScreen {
 }
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
 
     frame.render_stateful_widget(
         style::list(
@@ -60,7 +60,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         )
         .block(style::titled_block(
             Line::from("Entropy Source"),
-            style::default_color(),
+            style::ACCENT,
         )),
         layout.content,
         &mut app.generate.entropy_source_screen.entropy_source_state,

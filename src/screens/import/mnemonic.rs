@@ -1,33 +1,23 @@
 use crate::{
     helpers,
-    interface::{
-        components,
-        line::{self, Status},
-        popups, style,
-    },
+    interface::{components, layout, popups, style},
     prelude::*,
     screens::import::ImportScreen,
 };
 
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let layout = style::layout(frame);
+    let layout = layout::layout(frame);
 
     let notes = Text::from(vec![
-        line::status(
-            Status::Info(Color::Yellow),
+        Line::from(vec![Span::raw(
             "Uppercase, lowercase and spaces are significant",
-            false,
-        ),
-        line::status(
-            Status::Info(Color::Yellow),
+        )]),
+        Line::from(vec![Span::raw(
             "A different passphrase generates different addresses",
-            false,
-        ),
-        line::status(
-            Status::Error,
+        )]),
+        Line::from(vec![Span::raw(
             "Without the exact passphrase, the wallet cannot be recovered",
-            false,
-        ),
+        )]),
     ]);
 
     let [notes_area, input_area] = Layout::default()
@@ -50,10 +40,7 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         "stay thought control melt...",
         &mut app.import.secret,
         app.import.secret_focused,
-        style::titled_block(
-            Line::from("Secret - Mnemonic / Xpriv / Xpub..."),
-            style::default_color(),
-        ),
+        style::titled_block("Secret - Mnemonic / Xpriv / Xpub...", style::ACCENT),
         input_area,
         frame,
     );
