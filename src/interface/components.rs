@@ -5,7 +5,7 @@ use crate::{
     },
     prelude::*,
 };
-use ratatui::{symbols, widgets::Wrap};
+use ratatui::{layout::Margin, symbols, widgets::Wrap};
 use ratatui_textarea::TextArea;
 use tui_qrcode::{QrCodeWidget, QuietZone, Scaling};
 
@@ -40,15 +40,16 @@ pub fn scrollable_text(
     let inner_area = block.inner(area);
     frame.render_widget(block, area);
 
-    let (text_area, scrollbar_area) = scroll::split_layout(inner_area);
     let paragraph = Paragraph::new(text.to_owned()).wrap(Wrap { trim: false });
-    let total_lines = paragraph.line_count(text_area.width);
+    let total_lines = paragraph.line_count(inner_area.width);
 
-    scroll.max_offset = total_lines.saturating_sub(text_area.height as usize) as u16;
+    scroll.max_offset = total_lines
+        .saturating_sub(inner_area.height as usize)
+        .min(u16::MAX as usize) as u16;
     scroll.offset = scroll.offset.min(scroll.max_offset);
 
-    frame.render_widget(paragraph.scroll((scroll.offset, 0)), text_area);
-    scroll::render(scroll, scrollbar_area, frame);
+    frame.render_widget(paragraph.scroll((scroll.offset, 0)), inner_area);
+    scroll::render(scroll, area.inner(Margin::new(0, 1)), frame);
 }
 
 pub fn render_input<'a>(

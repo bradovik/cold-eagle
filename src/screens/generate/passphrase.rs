@@ -128,10 +128,23 @@ pub fn key(key: KeyEvent, app: &mut App) {
             }
 
             KeyCode::Char('v') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                app.generate
-                    .passphrase_screen
-                    .text_area
-                    .insert_str(app.clipboard.as_mut().unwrap().get_text().unwrap());
+                let Some(clipboard) = app.clipboard.as_mut() else {
+                    app.popup = Some(Popup::default(
+                        PopupKind::Error,
+                        "Clipboard not available".to_string(),
+                    ));
+                    return;
+                };
+
+                let Ok(text) = clipboard.get_text() else {
+                    app.popup = Some(Popup::default(
+                        PopupKind::Error,
+                        "Failed to read from clipboard".to_string(),
+                    ));
+                    return;
+                };
+
+                app.generate.passphrase_screen.text_area.insert_str(text);
             }
 
             _ => {

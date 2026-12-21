@@ -63,7 +63,8 @@ pub fn tabs<'a>(titles: Vec<Line<'a>>) -> Tabs<'a> {
 
 pub fn scrollbar() -> Scrollbar<'static> {
     Scrollbar::new(ScrollbarOrientation::VerticalRight)
-        .thumb_symbol("▐")
+        .thumb_symbol(symbols::block::HALF)
+        .thumb_style(Style::default().fg(FOREGROUND))
         .track_symbol(None)
         .begin_symbol(None)
         .end_symbol(None)
