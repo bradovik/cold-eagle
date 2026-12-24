@@ -1,7 +1,7 @@
 <div align="center">
 
 <p align="center">
-  <img src="assets/logo.svg" alt="Cold Eagle Logo" width="84" height="84" />
+  <img src="assets/logo.png" alt="Cold Eagle Logo" height="84" />
   <br />
   <h1>Cold Eagle</h1>
 </p>
