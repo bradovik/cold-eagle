@@ -1,6 +1,10 @@
 <div align="center">
 
-<h1>🦅 Cold Eagle</h1>
+<p align="center">
+  <img src="assets/logo.svg" alt="Cold Eagle Logo" width="84" height="84" />
+  <br />
+  <h1>Cold Eagle</h1>
+</p>
 
 <p align="center">
   <strong>Ian Coleman's BIP39 toolkit, reimagined as a fast, offline-first terminal app in Rust.</strong>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Cold Eagle geometric emblem in Claude (Anthropic) terracotta orange palette — transparent background -->
+  <!-- Left upper wing -->
+  <polygon points="104,48 256,132 210,256 140,188" fill="#D97757"/>
+  <!-- Right upper wing -->
+  <polygon points="408,48 372,188 302,256 256,132" fill="#E08262"/>
+  <!-- Left lower wing -->
+  <polygon points="158,236 212,254 256,456" fill="#C96747"/>
+  <!-- Right lower wing -->
+  <polygon points="354,236 256,456 300,254" fill="#D97757"/>
+  <!-- Central body (deep terracotta shadow) -->
+  <polygon points="256,198 302,254 256,456 210,254" fill="#A64D30"/>
+  <!-- Eagle head & beak facing right (bright Claude peach highlight) -->
+  <polygon points="256,132 300,168 256,208 228,172" fill="#F2B89F"/>
+</svg>
